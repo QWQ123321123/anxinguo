@@ -53,6 +53,35 @@ func (a *app) playerView(c *ui.Context) {
 		default:
 			a.playerPreparing(c, st)
 		}
+		// The root is padded by what the system covers: the status bar, the
+		// cutout, the navigation bar. On some builds the surface behind that
+		// padding shows its own white; paint those strips black, so the
+		// picture sits in a black frame in both orientations.
+		a.playerSafeEdges(c)
+	})
+}
+
+// playerSafeEdges covers the window's inset strips with black, above the
+// padded content, so a cutout or system bar never shows a white border.
+func (a *app) playerSafeEdges(c *ui.Context) {
+	top, right, bottom, left := c.SafeArea()
+	if top <= 0 && right <= 0 && bottom <= 0 && left <= 0 {
+		return
+	}
+	black := ui.RGB(0, 0, 0)
+	ui.Overlay(c, func() {
+		if top > 0 {
+			ui.Box(c).Absolute().Top(0).Left(0).Right(0).Height(top).Background(black)
+		}
+		if bottom > 0 {
+			ui.Box(c).Absolute().Bottom(0).Left(0).Right(0).Height(bottom).Background(black)
+		}
+		if left > 0 {
+			ui.Box(c).Absolute().Left(0).Top(0).Bottom(0).Width(left).Background(black)
+		}
+		if right > 0 {
+			ui.Box(c).Absolute().Right(0).Top(0).Bottom(0).Width(right).Background(black)
+		}
 	})
 }
 

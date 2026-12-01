@@ -170,7 +170,7 @@ Android 上需要额外处理的是明文 HTTP：targetSdk 28+ 默认禁止 clea
 - 屏幕方向：主界面锁定竖屏；进入播放页允许旋转（`OrientationAny`），顶部「横屏 / 竖屏」按钮强制切换，离开播放页恢复竖屏。
 - 背景：`mygo.Power.OnSuspend` 暂停播放；`App.OnMemoryWarning` 释放封面内存。
 - 播放是主窗口里的 `/play/{id}` 页面，不是单独的窗口：这样不会出现 `Window.Push` 带来的系统 Material 工具栏。Android 返回键由 `ui.Router` 处理，回到打开播放器的那一页。
-- 系统栏：进入播放页时 `mygo.SystemBars.SetHidden(true)`，离开时恢复。`internal/playerchrome` 同时把窗口、decor 和根视图涂黑，`layoutInDisplayCutoutMode` 设为 `shortEdges`，系统栏透明并关闭对比蒙层；MyGo 仍按 cutout/系统栏 inset 给控件留安全距离，所以横竖屏都不会在左侧/顶部露出白边。
+- 系统栏：进入播放页时 `mygo.SystemBars.SetHidden(true)`，离开时恢复。`internal/playerchrome` 同时把窗口、decor 和根视图涂黑，`layoutInDisplayCutoutMode` 设为 `shortEdges`，系统栏透明并关闭对比蒙层；MyGo 仍按 cutout/系统栏 inset 给控件留安全距离。`playerSafeEdges` 再用 Overlay 把 `SafeArea` 的四条 inset 条涂黑，挡在画面之上，所以即使某些机型的 SurfaceView 在 padding 区显示白色，横屏左侧/竖屏顶部也不会露白。
 - HEIC：`android.adaptiveIcon` 和 native module 都要求至少 Android 9；更低版本不在支持范围。
 - 更新是自托管 APK：设置页填写清单地址；没有菜单项，也没有 Play In-App Updates。上架商店时由商店更新。
 
