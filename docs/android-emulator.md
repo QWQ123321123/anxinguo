@@ -41,10 +41,10 @@ export ANDROID_SDK_ROOT="$ANDROID_HOME"
 export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
 export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$PATH"
 
-cd /media/ruan/文档/redfru-and/anxinguo
+cd /path/to/anxinguo
 go tool mygo doctor
 go tool mygo build -platform android
-# build/android/an-xin-guo-0.1.0.apk
+# build/android/an-xin-guo-0.1.3.apk
 ```
 
 ## 启动模拟器
