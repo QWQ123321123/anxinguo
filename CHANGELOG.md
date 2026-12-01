@@ -2,6 +2,14 @@
 
 版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.2.5] - 2026-12-01
+
+### 变更
+
+- 更新清单也迁到 GitHub Releases，APK 和 `update.json` 放在同一个 Release；应用读取稳定的 `releases/latest/download/update.json`，不再依赖 OSS
+- 发布新版本时，在 Release 里同时上传 APK 和 `update.json` 两个附件
+- 内容与 0.2.4 相同
+
 ## [0.2.4] - 2026-12-01
 
 ### 变更

@@ -19,7 +19,7 @@
 #    major*10000 + minor*100 + patch 自动计算
 export MYGO_ANDROID_KEYSTORE_PASSWORD=...
 export MYGO_ANDROID_KEY_PASSWORD=...
-export ANXINGUO_UPDATE_URL='https://appuptaee.oss-cn-hangzhou.aliyuncs.com/anxinguo/update.json'
+export ANXINGUO_UPDATE_URL='https://github.com/QWQ123321123/anxinguo/releases/latest/download/update.json'
 MYGO_LDFLAGS="-X main.defaultUpdateURL=$ANXINGUO_UPDATE_URL" \
   go tool mygo build -platform android
 
@@ -29,47 +29,52 @@ shasum -a 256 build/android/an-xin-guo-0.2.4.apk
 
 正式更新必须使用固定的 release keystore；debug key 每台机器不同，无法覆盖安装。签名密钥的生成和保管见 README 的构建章节。
 
-### 2. 上传 APK 到 GitHub Releases
+### 2. 发布 GitHub Release
 
-阿里云 OSS 默认域名禁止公开分发 APK，会返回：
-
-```xml
-<Code>ApkDownloadForbidden</Code>
-<Message>The APK file is not allowed to be distributed in a public network using the OSS endpoint, please use CNAME instead.</Message>
-```
-
-因此 APK 放在 GitHub Releases，`update.json` 仍放在 OSS（JSON 不受此限制）：
-
-1. 打开 `https://github.com/QWQ123321123/anxinguo/releases/new`
-2. Tag 填 `v0.2.4`，标题填 `安心果 0.2.4`
-3. 上传 `build/android/an-xin-guo-0.2.4.apk`，资源名保持 `an-xin-guo-0.2.4.apk`
-4. 发布 Release
-
-资源 URL 就是：
+APK 和 `update.json` 放在**同一个 Release**。应用读取的清单地址是稳定的：
 
 ```text
-https://github.com/QWQ123321123/anxinguo/releases/download/v0.2.4/an-xin-guo-0.2.4.apk
+https://github.com/QWQ123321123/anxinguo/releases/latest/download/update.json
 ```
+
+每次发版：
+
+1. 打开 `https://github.com/QWQ123321123/anxinguo/releases/new`
+2. Tag 填 `v0.2.5`，标题填 `安心果 0.2.5`
+3. 上传两个附件：
+   - `build/android/an-xin-guo-0.2.5.apk`
+   - `build/android/update.json`
+4. 发布 Release
+
+APK 的版本化地址：
+
+```text
+https://github.com/QWQ123321123/anxinguo/releases/download/v0.2.5/an-xin-guo-0.2.5.apk
+```
+
+`releases/latest/download/update.json` 会跟随最新 Release，所以 APK 里只需要写死这一个清单地址，后续版本不用改代码。
+
+> 阿里云 OSS 默认域名禁止公开分发 APK（`ApkDownloadForbidden`），所以这里不再使用 OSS。如果把 APK 放 OSS，必须绑定已备案的自定义域名并配 HTTPS。
 
 ### 3. 写清单
 
-把 `update.json` 传到 OSS 的 `anxinguo/update.json`：
+`update.json` 作为 Release 附件上传，内容示例：
 
 ```json
 {
-  "version": "0.2.4",
-  "versionCode": 204,
-  "url": "https://github.com/QWQ123321123/anxinguo/releases/download/v0.2.4/an-xin-guo-0.2.4.apk",
-  "sha256": "879e7055ef9b8052ecc9d40150b57788921df6feafce08d0b254b63ae4a8f245",
-  "notes": "新增自托管更新、横竖屏切换和滑动换集。"
+  "version": "0.2.5",
+  "versionCode": 205,
+  "url": "https://github.com/QWQ123321123/anxinguo/releases/download/v0.2.5/an-xin-guo-0.2.5.apk",
+  "sha256": "f78f15e361d7273de7859b208f2b92b5814449861e67403c2e6ed30ba04aa7bf",
+  "notes": "修复窄屏弹窗、精简设置页并优化长列表滑动。"
 }
 ```
 
 - `versionCode` 必须大于已安装版本；应用会拒绝降级和相同版本。
 - `sha256` 是 APK 的 SHA-256；下载后校验，不匹配就不安装。
 - `notes` 会显示在更新弹窗里。
-- 清单和 APK 都应使用 HTTPS；应用也允许 http 便于本地测试，但正式环境请用 HTTPS。
-- GitHub Releases 的下载会 302 到 `objects.githubusercontent.com`，Go 的 HTTP 客户端会跟随；Android network security config 只允许 HTTPS，GitHub 满足。
+- `url` 和清单都必须是 HTTPS；GitHub 的下载会 302 到 `release-assets.githubusercontent.com`，Go 的 HTTP 客户端会跟随。
+- 先上传 APK，再上传 `update.json`，避免清单短暂指向不存在的附件。
 
 ## 应用侧行为
 
