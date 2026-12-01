@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The player reads the decrypted stream from the app's own loopback
+         proxy; that is the only cleartext this app permits. -->
+    <application android:networkSecurityConfig="@xml/anxinguo_network_security" />
+</manifest>

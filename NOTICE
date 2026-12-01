@@ -1,0 +1,33 @@
+# 来源与致谢
+
+安心果是一个独立的学习项目，代码和设计参考了下面几个开源项目。各项目的版权归其作者所有，许可证以各自的仓库为准。
+
+## 开心果（kaixinguo）
+
+- 项目：https://github.com/kadaliao/kaixinguo
+- 许可证：MIT，Copyright (c) 2026 Kada Liao
+- 参考内容：
+  - `internal/cenc`：CENC 等长原地解密的实现（复制并按 Android 版需要调整）
+  - `store.go`、`history.go`、`favorites.go`、`blocked.go`：本地快照存储、观看记录、收藏、屏蔽的结构
+  - `data.go`：`feed` 分页、季编号、搜索回退、首页缓存等设计
+  - `signer.go`：内置签名与签名服务的容灾切换
+  - 播放、封面、弹幕的整体流程和若干产品细节
+
+MIT 许可证全文见 [LICENSE](LICENSE)。
+
+## openhongguo
+
+- 项目：https://github.com/beilunyang/openhongguo
+- 许可证：Apache License 2.0
+- 用途：红果短剧的 Go SDK，提供目录、搜索、剧集、弹幕、播放模型和内容密钥。安心果通过 `go.mod` 的 `replace` 指向 `github.com/kadaliao/openhongguo` 的 `v0.4.1-kx.4`，以获得播放接口和签名的修复。
+
+## MyGo
+
+- 项目：https://github.com/egoist/mygo
+- 许可证：MIT，Copyright (c) 2026 MyGo contributors
+- 用途：原生 UI 框架、`ui/mobile` 控件、`videoplayer` 插件、Android 打包和 native module 工具链。
+
+## 其他
+
+- 应用图标、`internal/heic` 的 Kotlin 实现和本项目的 UI 代码为安心果原创。
+- 「红果短剧」及相关内容的版权归原权利人所有；本项目不提供、不存储任何内容。
