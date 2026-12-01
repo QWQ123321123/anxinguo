@@ -1,0 +1,1993 @@
+<!doctype html>
+<html lang="zh-CN" data-zcode-design>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c100e">
+<title>安心果 · 灯下剧场 UI 概念</title>
+<style>
+  :root{
+    --paper:#F5EFE4;
+    --paper-deep:#EDE4D4;
+    --surface:#FFFCF6;
+    --ink:#171B18;
+    --ink-soft:#3D423C;
+    --muted:#6F675C;
+    --line:rgba(23,27,24,.11);
+    --line-strong:rgba(23,27,24,.22);
+    --accent:#B23F29;
+    --accent-deep:#98341F;
+    --accent-soft:#F3D9CE;
+    --jade:#2F5D4A;
+    --jade-soft:#DDE9E0;
+    --gold:#B8894A;
+    --night:#0B0D0C;
+    --font-display:"Songti SC","Noto Serif CJK SC","Source Han Serif SC","STSong","SimSun",serif;
+    --font-body:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+    --font-mono:"SF Mono",ui-monospace,"Roboto Mono","Noto Sans Mono",monospace;
+    --r-xl:28px;
+    --r-l:20px;
+    --r-m:14px;
+    --r-s:10px;
+    --ease:cubic-bezier(.22,1,.36,1);
+    --ease-soft:cubic-bezier(.4,0,.2,1);
+    --nav-y:16px;
+    --shadow-card:0 18px 45px rgba(23,27,24,.14);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background:#0c100e;
+    color:var(--ink);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow:hidden;
+  }
+  button{font:inherit;color:inherit}
+  button,a{-webkit-tap-highlight-color:transparent}
+  button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:3px;
+  }
+  .sr-only{
+    position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+    clip:rect(0,0,0,0);white-space:nowrap;border:0;
+  }
+  .stage{
+    width:100%;height:100%;display:grid;place-items:center;
+    background:
+      radial-gradient(80% 60% at 50% 0%,#1e2a23 0%,rgba(12,16,14,0) 65%),
+      radial-gradient(45% 40% at 88% 85%,rgba(195,72,46,.16) 0%,rgba(12,16,14,0) 70%),
+      #0c100e;
+    position:relative;
+  }
+  .stage:before{
+    content:"灯下剧场";
+    position:absolute;left:50%;bottom:5.5%;transform:translateX(-50%);
+    font-family:var(--font-display);font-size:12px;letter-spacing:.55em;color:rgba(245,239,228,.22);
+    white-space:nowrap;
+  }
+  .app{
+    position:relative;
+    width:min(390px,100vw);
+    height:min(844px,calc(100svh - 40px));
+    background:var(--paper);
+    border-radius:44px;
+    overflow:hidden;
+    overflow:clip;
+    box-shadow:0 50px 120px rgba(0,0,0,.62),0 0 0 1px rgba(255,255,255,.07);
+    isolation:isolate;
+  }
+  @media (max-width:430px){
+    .stage{display:block}
+    .stage:before{display:none}
+    .app{width:100vw;height:100svh;border-radius:0;box-shadow:none}
+  }
+
+  /* Screens */
+  .screen{
+    position:absolute;inset:0;
+    overflow-y:auto;overflow-x:hidden;
+    padding:18px 18px 112px;
+    opacity:0;visibility:hidden;pointer-events:none;
+    transform:translate3d(var(--enter-x,0),var(--enter-y,12px),0) scale(var(--enter-s,1));
+    transition:
+      opacity .34s var(--ease-soft),
+      transform .44s var(--ease),
+      visibility 0s linear .44s;
+    scrollbar-width:none;
+    overscroll-behavior:contain;
+  }
+  .screen::-webkit-scrollbar{display:none}
+  .screen.active{
+    opacity:1;visibility:visible;pointer-events:auto;
+    transform:translate3d(0,0,0) scale(1);
+    transition:
+      opacity .38s var(--ease-soft),
+      transform .52s var(--ease),
+      visibility 0s;
+    z-index:2;
+  }
+  .screen.dark{background:var(--night);color:#F7F1E6}
+  .screen.dark .muted{color:rgba(247,241,230,.56)}
+  .screen.dark .line{background:rgba(247,241,230,.12)}
+  .screen.player{padding:0;background:#000;color:#fff}
+  .screen.detail{padding:0 0 104px;background:var(--night)}
+  .screen.mine{padding:0 18px 112px;background:var(--paper)}
+  .screen.theater{padding:18px 18px 112px;background:var(--night)}
+  .screen.search-screen{padding:0;background:var(--paper);z-index:8}
+
+  /* Shared bits */
+  .eyebrow{
+    font:500 11px/1.35 var(--font-mono);
+    letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+  }
+  .display{
+    font-family:var(--font-display);
+    font-weight:600;letter-spacing:-.025em;
+  }
+  .num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+  .icon{width:20px;height:20px;display:block;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .icon.fill{fill:currentColor;stroke:none}
+  .icon-btn{
+    width:44px;height:44px;border-radius:50%;border:1px solid transparent;background:transparent;
+    display:grid;place-items:center;cursor:pointer;color:var(--ink);
+    transition:background .2s var(--ease-soft),transform .2s var(--ease-soft),border-color .2s;
+  }
+  .icon-btn:hover{background:rgba(23,27,24,.06)}
+  .icon-btn:active{transform:scale(.92)}
+  .icon-btn.glass{
+    background:rgba(255,252,246,.12);border-color:rgba(255,255,255,.16);
+    color:#fff;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  }
+  .icon-btn.glass:hover{background:rgba(255,252,246,.2)}
+  .topbar{display:flex;align-items:center;justify-content:space-between;min-height:44px;gap:10px}
+  .brand{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;letter-spacing:.02em}
+  .brand-mark{
+    width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--surface);
+    display:grid;place-items:center;flex:0 0 auto;
+  }
+  .brand-mark .icon{width:15px;height:15px;stroke-width:1.9}
+  .brand small{
+    display:block;font:500 11px/1.2 var(--font-mono);letter-spacing:.12em;color:var(--muted);
+    margin-top:3px;text-transform:uppercase;
+  }
+  .top-actions{display:flex;align-items:center;gap:2px}
+  .muted{color:var(--muted)}
+  .line{height:1px;background:var(--line);border:0;margin:0}
+  .arrow-link{
+    border:0;background:transparent;color:var(--accent);font-size:12px;font-weight:600;
+    display:inline-flex;align-items:center;gap:3px;cursor:pointer;padding:8px 0 8px 8px;
+  }
+  .arrow-link .icon{width:13px;height:13px;stroke-width:2}
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:999px;
+    background:rgba(255,255,255,.1);color:inherit;font-size:10px;font-weight:500;white-space:nowrap;
+  }
+  .pill.solid{background:var(--accent);color:#fff}
+  .pill.jade{background:var(--jade-soft);color:var(--jade)}
+
+  /* Home */
+  .home-head{padding-top:6px}
+  .home-intro{margin-top:21px;position:relative}
+  .home-intro h1{
+    margin:8px 0 7px;font-family:var(--font-display);font-size:35px;line-height:1.16;
+    font-weight:600;letter-spacing:-.035em;
+  }
+  .home-intro h1 em{font-style:normal;color:var(--accent)}
+  .home-intro p{margin:0;font-size:12.5px;line-height:1.55;color:var(--muted)}
+  .home-intro .seal{
+    position:absolute;right:0;top:6px;width:50px;height:50px;border:1px solid rgba(195,72,46,.28);
+    color:var(--accent);border-radius:50%;display:grid;place-items:center;transform:rotate(-8deg);
+    font-family:var(--font-display);font-size:12px;line-height:1.5;text-align:center;letter-spacing:.08em;
+  }
+  .search{
+    width:100%;height:46px;margin:17px 0 13px;border-radius:23px;border:1px solid var(--line);
+    background:var(--surface);display:flex;align-items:center;gap:10px;padding:0 15px;
+    color:var(--muted);font-size:12.5px;text-align:left;cursor:pointer;
+    box-shadow:0 6px 20px rgba(23,27,24,.045);
+    transition:border-color .2s,box-shadow .2s,transform .2s;
+  }
+  .search:hover{border-color:var(--line-strong);box-shadow:0 8px 24px rgba(23,27,24,.08)}
+  .search:active{transform:scale(.995)}
+  .search .icon{width:17px;height:17px;color:var(--ink-soft)}
+  .search .key{
+    margin-left:auto;font:500 11px/1 var(--font-mono);letter-spacing:.08em;color:var(--muted);
+    border:1px solid var(--line);border-radius:5px;padding:4px 6px;background:var(--paper);
+  }
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:1px 0 14px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--line);
+    background:transparent;color:var(--ink-soft);font-size:12px;font-weight:500;white-space:nowrap;
+    cursor:pointer;transition:background .22s,color .22s,border-color .22s,transform .22s;
+  }
+  .chip:hover{border-color:var(--line-strong)}
+  .chip:active{transform:scale(.96)}
+  .chip.active{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+
+  .feature{
+    position:relative;display:block;width:100%;height:197px;padding:0;border:0;border-radius:26px;
+    overflow:hidden;background:#101412;color:#fff;text-align:left;cursor:pointer;
+    box-shadow:0 22px 46px rgba(23,27,24,.2);
+    transition:transform .28s var(--ease),box-shadow .28s var(--ease);
+  }
+  .feature:hover{transform:translateY(-3px);box-shadow:0 28px 56px rgba(23,27,24,.25)}
+  .feature:active{transform:scale(.992)}
+  .feature .art{position:absolute;inset:0;width:100%;height:100%}
+  .feature:after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(5,7,6,.82) 0%,rgba(5,7,6,.42) 48%,rgba(5,7,6,.06) 100%),
+               linear-gradient(0deg,rgba(5,7,6,.6) 0%,rgba(5,7,6,0) 62%);
+  }
+  .feature-copy{position:absolute;z-index:2;left:20px;bottom:18px;right:98px;display:flex;flex-direction:column;align-items:flex-start}
+  .feature-kicker{
+    display:flex;align-items:center;gap:7px;font:500 11px/1 var(--font-mono);
+    letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.62);
+  }
+  .feature-kicker:before{content:"";width:16px;height:1px;background:var(--accent)}
+  .feature-title{
+    display:block;margin-top:8px;font-family:var(--font-display);font-size:27px;line-height:1.08;
+    font-weight:600;letter-spacing:-.03em;text-shadow:0 2px 18px rgba(0,0,0,.35);
+  }
+  .feature-meta{margin-top:7px;font-size:12px;color:rgba(255,255,255,.66)}
+  .feature-play{
+    position:absolute;z-index:3;right:18px;bottom:17px;width:51px;height:51px;border-radius:50%;
+    border:0;background:var(--accent);color:#fff;display:grid;place-items:center;cursor:pointer;
+    box-shadow:0 9px 22px rgba(195,72,46,.38);transition:transform .24s var(--ease),background .2s;
+  }
+  .feature-play:hover{transform:scale(1.07);background:var(--accent-deep)}
+  .feature-play:active{transform:scale(.94)}
+  .feature-play .icon{width:18px;height:18px;margin-left:2px}
+
+  .section-head{display:flex;align-items:flex-end;justify-content:space-between;margin:22px 0 13px}
+  .section-title{font-family:var(--font-display);font-size:21px;font-weight:600;letter-spacing:-.02em}
+  .section-note{font:500 11px/1 var(--font-mono);letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:21px 13px}
+  .show-card{
+    display:block;border:0;padding:0;background:transparent;text-align:left;color:inherit;
+    cursor:pointer;min-width:0;
+  }
+  .poster{
+    position:relative;aspect-ratio:3/4;border-radius:20px;overflow:hidden;background:#161a17;
+    isolation:isolate;transform:translateZ(0);
+    transition:transform .45s var(--ease),box-shadow .45s var(--ease);
+  }
+  .show-card:hover .poster{transform:translateY(-4px);box-shadow:var(--shadow-card)}
+  .show-card:active .poster{transform:scale(.985)}
+  .poster .art{position:absolute;inset:0;width:100%;height:100%}
+  .poster:after{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:3;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+    opacity:.16;mix-blend-mode:overlay;
+  }
+  .poster-copy{position:absolute;inset:0;z-index:2;color:#fff}
+  .poster-copy:after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(0deg,rgba(5,7,6,.76) 0%,rgba(5,7,6,.2) 45%,rgba(5,7,6,0) 70%);
+  }
+  .poster-title{
+    position:absolute;z-index:2;left:12px;bottom:38px;right:12px;
+    font-family:var(--font-display);font-size:23px;line-height:1.08;font-weight:600;
+    letter-spacing:-.03em;text-shadow:0 2px 16px rgba(0,0,0,.38);
+  }
+  .poster-title.vertical{
+    left:auto;right:11px;top:13px;bottom:auto;writing-mode:vertical-rl;
+    font-size:24px;letter-spacing:.06em;line-height:1.02;
+  }
+  .poster-sub{
+    position:absolute;z-index:2;left:12px;bottom:13px;font-size:9.5px;letter-spacing:.08em;
+    color:rgba(255,255,255,.68);font-weight:500;
+  }
+  .poster-heat{
+    position:absolute;z-index:4;left:10px;bottom:10px;height:23px;padding:0 8px 0 6px;
+    display:inline-flex;align-items:center;gap:4px;border-radius:12px;
+    background:rgba(5,7,6,.44);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    color:rgba(255,255,255,.82);font:500 11px/1 var(--font-mono);letter-spacing:.06em;
+  }
+  .poster-heat .icon{width:12px;height:12px;color:#F1A37C;stroke-width:1.9}
+  .poster-badge{
+    position:absolute;z-index:5;top:10px;left:10px;height:23px;padding:0 8px;border-radius:6px;
+    display:inline-flex;align-items:center;background:var(--accent);color:#fff;
+    font-size:11px;font-weight:600;letter-spacing:.06em;box-shadow:0 4px 12px rgba(195,72,46,.3);
+  }
+  .poster-badge.jade{background:var(--jade)}
+  .card-copy{padding:9px 2px 0}
+  .card-title{
+    margin:0;font-size:13.5px;line-height:1.38;font-weight:600;letter-spacing:.005em;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .card-meta{
+    margin-top:4px;font-size:12px;line-height:1.35;color:var(--muted);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .card-rank{
+    margin-top:6px;height:21px;display:inline-flex;align-items:center;gap:4px;padding:0 7px;
+    border-radius:5px;background:var(--accent-soft);color:var(--accent-deep);
+    font-size:9.5px;font-weight:600;
+  }
+  .card-rank .icon{width:10px;height:10px;stroke-width:2}
+
+  /* Tab bar */
+  .tabbar{
+    position:absolute;z-index:20;left:16px;right:16px;bottom:var(--nav-y);height:64px;
+    display:grid;grid-template-columns:repeat(3,1fr);align-items:center;
+    border-radius:32px;border:1px solid rgba(23,27,24,.06);
+    background:rgba(255,252,246,.86);
+    box-shadow:0 14px 38px rgba(23,27,24,.16),inset 0 1px 0 rgba(255,255,255,.75);
+    backdrop-filter:blur(22px) saturate(1.25);-webkit-backdrop-filter:blur(22px) saturate(1.25);
+    transition:transform .4s var(--ease),opacity .3s,background .35s,color .35s,border-color .35s;
+  }
+  .tab{
+    height:52px;border:0;background:transparent;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:3px;cursor:pointer;color:var(--muted);
+    font-size:11px;font-weight:500;letter-spacing:.06em;position:relative;
+    transition:color .25s;
+  }
+  .tab .tab-icon{
+    width:34px;height:27px;border-radius:14px;display:grid;place-items:center;
+    transition:background .28s var(--ease),color .28s,transform .28s var(--ease);
+  }
+  .tab .icon{width:18px;height:18px;stroke-width:1.7}
+  .tab.active{color:var(--ink);font-weight:600}
+  .tab.active .tab-icon{background:var(--ink);color:var(--surface);transform:translateY(-1px)}
+  .tab.active:after{
+    content:"";position:absolute;bottom:5px;width:3px;height:3px;border-radius:50%;
+    background:var(--accent);
+  }
+  .app[data-screen="theater"] .tabbar{
+    background:rgba(18,23,20,.72);border-color:rgba(247,241,230,.1);
+    box-shadow:0 16px 40px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.07);
+    color:rgba(247,241,230,.76);
+  }
+  .app[data-screen="theater"] .tab{color:rgba(247,241,230,.76)}
+  .app[data-screen="theater"] .tab.active{color:#F7F1E6}
+  .app[data-screen="theater"] .tab.active .tab-icon{background:#F7F1E6;color:var(--ink)}
+  .app[data-screen="detail"] .tabbar,.app[data-screen="player"] .tabbar{
+    display:none;
+  }
+
+  /* Dark top bits */
+  .screen.dark .brand-mark{background:#F7F1E6;color:var(--ink)}
+  .screen.dark .brand small{color:rgba(247,241,230,.66)}
+  .screen.dark .icon-btn{color:#F7F1E6}
+  .screen.dark .icon-btn:hover{background:rgba(247,241,230,.08)}
+  .screen.dark .eyebrow{color:rgba(247,241,230,.5)}
+
+  /* Theater */
+  .theater-head{display:flex;align-items:flex-start;justify-content:space-between;margin-top:24px}
+  .theater-head h1{
+    margin:7px 0 0;font-family:var(--font-display);font-size:39px;line-height:1;
+    font-weight:600;letter-spacing:-.04em;
+  }
+  .theater-head p{margin:9px 0 0;font-size:12px;color:rgba(247,241,230,.55);line-height:1.5}
+  .theater-issue{
+    text-align:right;font:500 11px/1.5 var(--font-mono);letter-spacing:.13em;
+    color:rgba(247,241,230,.58);text-transform:uppercase;padding-top:7px;
+  }
+  .theater-issue strong{display:block;font:400 25px/1 var(--font-display);color:rgba(247,241,230,.8);letter-spacing:-.02em;margin-top:7px}
+  .segment{
+    margin:26px 0 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;
+    padding:4px;border-radius:15px;background:rgba(247,241,230,.06);
+    border:1px solid rgba(247,241,230,.08);
+  }
+  .segment button{
+    height:36px;border:0;border-radius:11px;background:transparent;color:rgba(247,241,230,.5);
+    font-size:12px;font-weight:500;cursor:pointer;transition:background .25s,color .25s;
+  }
+  .segment button.active{background:#F7F1E6;color:var(--ink);font-weight:600}
+  .theater-feature{
+    position:relative;display:grid;grid-template-columns:126px 1fr;gap:16px;align-items:end;
+    margin-bottom:22px;padding-bottom:21px;border-bottom:1px solid rgba(247,241,230,.1);
+  }
+  .theater-feature .poster{aspect-ratio:3/4;border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+  .theater-feature .poster-title{font-size:18px}
+  .theater-feature .poster-heat{font-size:11px;letter-spacing:.06em}
+  .theater-feature .poster-badge{font-size:11px;height:21px;padding:0 7px;letter-spacing:.06em}
+  .theater-feature-copy{padding-bottom:3px}
+  .theater-feature-copy .rank-label{
+    font:500 11px/1 var(--font-mono);letter-spacing:.1em;color:#E89A78;text-transform:uppercase;
+  }
+  .theater-feature-copy h2{
+    margin:9px 0 7px;font-family:var(--font-display);font-size:23px;line-height:1.16;
+    font-weight:600;letter-spacing:-.025em;
+  }
+  .theater-feature-copy p{margin:0;font-size:12px;line-height:1.55;color:rgba(247,241,230,.72)}
+  .theater-feature-copy .meta-row{margin-top:12px;display:flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.06em;color:rgba(247,241,230,.64)}
+  .theater-feature-copy .meta-row .dot{width:3px;height:3px;background:rgba(247,241,230,.3);border-radius:50%}
+  .rank-list{display:flex;flex-direction:column}
+  .rank-row{
+    display:grid;grid-template-columns:30px 46px 1fr auto;gap:11px;align-items:center;
+    padding:12px 0;border-bottom:1px solid rgba(247,241,230,.08);cursor:pointer;
+    background:transparent;border-left:0;border-right:0;border-top:0;text-align:left;color:inherit;
+    transition:opacity .2s;
+  }
+  .rank-row:hover{opacity:.8}
+  .rank-row .rank-num{font:400 17px/1 var(--font-display);color:rgba(247,241,230,.62);letter-spacing:-.03em}
+  .rank-row:nth-child(-n+3) .rank-num{color:#E6A987}
+  .rank-row .thumb{width:46px;height:60px;border-radius:9px;overflow:hidden;position:relative;background:#1a1e1b}
+  .rank-row .thumb .art{position:absolute;inset:0;width:100%;height:100%}
+  .rank-row h3{margin:0;font-size:12.5px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .rank-row p{margin:4px 0 0;font-size:11px;letter-spacing:.06em;color:rgba(247,241,230,.68);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rank-row .heat{font:500 12px/1 var(--font-mono);letter-spacing:.04em;color:rgba(247,241,230,.72);white-space:nowrap;padding-left:7px}
+  .theater-foot{
+    margin:22px 0 8px;display:flex;align-items:center;gap:10px;color:rgba(247,241,230,.64);
+    font:500 11px/1.4 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;
+  }
+  .theater-foot:before{content:"";height:1px;flex:1;background:rgba(247,241,230,.12)}
+
+  /* Mine */
+  .profile-wrap{position:relative}
+  .profile-hero{
+    margin:0 -18px;padding:18px 18px 46px;position:relative;overflow:hidden;
+    background:
+      radial-gradient(85% 80% at 8% 0%,rgba(244,201,165,.9) 0%,rgba(244,201,165,0) 62%),
+      radial-gradient(90% 80% at 100% 6%,rgba(204,225,212,.92) 0%,rgba(204,225,212,0) 65%),
+      linear-gradient(160deg,#F7E9D8 0%,#F3EFE3 54%,#E4EEE6 100%);
+    border-radius:0 0 34px 34px;
+  }
+  .profile-hero:before{
+    content:"";position:absolute;right:-30px;top:75px;width:250px;height:250px;border-radius:50%;
+    border:1px solid rgba(23,27,24,.06);box-shadow:0 0 0 27px rgba(23,27,24,.025),0 0 0 55px rgba(23,27,24,.018);
+    pointer-events:none;
+  }
+  .profile-top{position:relative;display:flex;justify-content:space-between;align-items:center}
+  .profile-top .brand small{color:rgba(23,27,24,.46)}
+  .profile-identity{position:relative;display:flex;align-items:center;gap:15px;margin-top:27px}
+  .avatar{
+    width:72px;height:72px;border-radius:50%;flex:0 0 auto;position:relative;
+    background:linear-gradient(145deg,#1E2D25,#3B5C4B 58%,#A7C2AF);
+    color:#F7F1E6;display:grid;place-items:center;font-family:var(--font-display);
+    font-size:29px;font-weight:600;box-shadow:0 9px 25px rgba(36,60,48,.22);
+    border:1px solid rgba(255,255,255,.46);
+  }
+  .avatar:after{
+    content:"";position:absolute;inset:5px;border-radius:50%;border:1px solid rgba(247,241,230,.3);
+  }
+  .profile-identity h1{
+    margin:0;font-family:var(--font-display);font-size:26px;line-height:1.1;
+    font-weight:600;letter-spacing:-.03em;
+  }
+  .profile-identity p{margin:6px 0 0;font-size:12px;color:rgba(23,27,24,.56);letter-spacing:.01em}
+  .profile-identity .status{
+    margin-top:8px;display:inline-flex;align-items:center;gap:5px;font-size:11px;letter-spacing:.06em;color:var(--jade);
+    background:rgba(255,255,255,.44);border:1px solid rgba(47,93,74,.12);padding:4px 7px;border-radius:5px;
+  }
+  .status .dot{width:4px;height:4px;border-radius:50%;background:var(--jade)}
+  .profile-stats{position:relative;display:flex;gap:31px;margin-top:23px}
+  .profile-stats .stat{display:flex;flex-direction:column;gap:4px}
+  .profile-stats strong{font:400 20px/1 var(--font-display);letter-spacing:-.02em}
+  .profile-stats span{font-size:12px;color:rgba(23,27,24,.48);letter-spacing:.04em}
+  .continue-wrap{position:relative;margin:-31px 0 0;padding:0 2px;z-index:3}
+  .continue-card{
+    width:100%;border:1px solid rgba(23,27,24,.06);border-radius:20px;background:rgba(255,252,246,.85);
+    box-shadow:0 13px 32px rgba(23,27,24,.09);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:12px;padding:10px;
+    text-align:left;cursor:pointer;transition:transform .3s var(--ease),box-shadow .3s;
+  }
+  .continue-card:hover{transform:translateY(-2px);box-shadow:0 17px 38px rgba(23,27,24,.13)}
+  .continue-card .mini-poster{width:46px;height:60px;border-radius:9px;overflow:hidden;position:relative;background:#1a1e1b}
+  .continue-card .mini-poster .art{position:absolute;inset:0;width:100%;height:100%}
+  .continue-card h2{margin:0;font-size:12px;line-height:1.25;font-weight:600;letter-spacing:.01em}
+  .continue-card p{margin:4px 0 0;font-size:11px;letter-spacing:.06em;color:var(--muted)}
+  .continue-card .progress{height:2px;border-radius:2px;background:rgba(23,27,24,.1);margin-top:7px;overflow:hidden;width:100%}
+  .continue-card .progress i{display:block;height:100%;width:38%;background:var(--accent);border-radius:inherit}
+  .continue-play{width:35px;height:35px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center}
+  .continue-play .icon{width:13px;height:13px;margin-left:2px}
+  .mine-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:24px 0 0}
+  .mine-action{
+    border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:8px;
+    padding:5px 0;cursor:pointer;color:var(--ink);
+  }
+  .mine-action .action-icon{
+    width:45px;height:45px;border-radius:15px;background:rgba(255,252,246,.72);
+    border:1px solid var(--line);display:grid;place-items:center;position:relative;
+    transition:background .25s,transform .25s;
+  }
+  .mine-action:hover .action-icon{background:var(--surface);transform:translateY(-2px)}
+  .mine-action .icon{width:18px;height:18px;stroke-width:1.6;color:var(--ink-soft)}
+  .mine-action span{font-size:12px;color:var(--muted)}
+  .mine-section{margin-top:27px}
+  .mine-tabs{display:flex;gap:27px;border-bottom:1px solid var(--line);padding-bottom:1px}
+  .mine-tab{
+    border:0;background:transparent;padding:0 0 11px;position:relative;font-size:13px;
+    color:var(--muted);cursor:pointer;font-weight:500;
+  }
+  .mine-tab.active{color:var(--ink);font-weight:600}
+  .mine-tab.active:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent);border-radius:2px}
+  .mine-filters{display:flex;gap:7px;margin:14px 0 14px;overflow-x:auto;scrollbar-width:none}
+  .mine-filters::-webkit-scrollbar{display:none}
+  .mine-filters button{
+    height:28px;padding:0 11px;border-radius:14px;border:1px solid var(--line);
+    background:transparent;color:var(--muted);font-size:12px;letter-spacing:.04em;white-space:nowrap;cursor:pointer;
+  }
+  .mine-filters button.active{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+  .history-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px 9px}
+  .history-card{border:0;background:transparent;padding:0;text-align:left;cursor:pointer;min-width:0}
+  .history-card .poster{aspect-ratio:3/4;border-radius:13px}
+  .history-card .poster-title{font-size:15px;left:8px;bottom:22px;right:8px}
+  .history-card .poster-title.vertical{left:auto;right:7px;top:9px;font-size:16px}
+  .history-card .poster-heat{left:7px;bottom:7px;height:18px;font-size:8px;padding:0 5px}
+  .history-card .poster-badge{top:7px;left:7px;height:21px;font-size:11px;letter-spacing:.06em;padding:0 6px}
+  .history-card .h-title{margin-top:7px;font-size:12px;line-height:1.3;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .history-card .h-meta{margin-top:3px;font-size:11px;letter-spacing:.06em;color:var(--muted)}
+  .demo-note{margin:31px 0 4px;text-align:center;font:500 11px/1.5 var(--font-mono);letter-spacing:.1em;color:rgba(124,116,103,.6);text-transform:uppercase}
+
+  /* Detail */
+  .detail-scroll{height:100%;overflow-y:auto;scrollbar-width:none;padding-bottom:100px}
+  .detail-scroll::-webkit-scrollbar{display:none}
+  .detail-hero{position:relative;height:335px;overflow:hidden;background:#131714}
+  .detail-hero .art{position:absolute;inset:0;width:100%;height:100%}
+  .detail-hero:after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(0deg,var(--night) 0%,rgba(11,13,12,.66) 30%,rgba(11,13,12,.04) 70%),
+               linear-gradient(90deg,rgba(11,13,12,.5) 0%,rgba(11,13,12,0) 55%);
+  }
+  .detail-top{
+    position:absolute;z-index:5;top:0;left:0;right:0;padding:18px;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .detail-top .right{display:flex;gap:7px}
+  .detail-heading{position:absolute;z-index:4;left:20px;right:20px;bottom:21px;color:#F7F1E6}
+  .detail-heading .eyebrow{color:rgba(247,241,230,.55)}
+  .detail-heading h1{
+    margin:9px 0 10px;font-family:var(--font-display);font-size:31px;line-height:1.12;
+    font-weight:600;letter-spacing:-.035em;text-wrap:balance;
+  }
+  .detail-meta{display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(247,241,230,.55);flex-wrap:wrap}
+  .detail-meta .dot{width:3px;height:3px;border-radius:50%;background:rgba(247,241,230,.3)}
+  .detail-meta .score{color:#E9B87D;font-family:var(--font-mono)}
+  .detail-body{padding:0 20px;color:#F7F1E6}
+  .detail-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:17px}
+  .detail-tags span{
+    height:24px;padding:0 9px;display:inline-flex;align-items:center;border-radius:5px;
+    border:1px solid rgba(247,241,230,.16);font-size:12px;color:rgba(247,241,230,.68);
+  }
+  .detail-desc{margin:18px 0 0;font-size:12px;line-height:1.72;color:rgba(247,241,230,.66)}
+  .detail-desc.clamped{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .desc-toggle{margin-top:5px;border:0;background:none;color:#E9B87D;font-size:10px;padding:7px 0;cursor:pointer}
+  .detail-section{margin-top:25px}
+  .detail-section-head{display:flex;align-items:baseline;justify-content:space-between}
+  .detail-section-head h2{margin:0;font-family:var(--font-display);font-size:18px;font-weight:600}
+  .detail-section-head span{font:500 11px/1 var(--font-mono);color:rgba(247,241,230,.6);letter-spacing:.06em}
+  .episodes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+  .ep{
+    height:39px;border-radius:9px;border:1px solid rgba(247,241,230,.12);
+    background:rgba(247,241,230,.04);color:rgba(247,241,230,.72);font-size:12px;
+    cursor:pointer;display:grid;place-items:center;transition:background .2s,color .2s,border-color .2s,transform .2s;
+  }
+  .ep:hover{background:rgba(247,241,230,.1)}
+  .ep:active{transform:scale(.94)}
+  .ep.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .detail-actions{
+    position:absolute;z-index:12;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;
+    padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:rgba(11,13,12,.84);
+    border-top:1px solid rgba(247,241,230,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  }
+  .follow-btn{
+    height:48px;flex:0 0 102px;border-radius:14px;border:1px solid rgba(247,241,230,.2);
+    background:transparent;color:#F7F1E6;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;
+    transition:background .25s,color .25s,border-color .25s;
+  }
+  .follow-btn .icon{width:16px;height:16px}
+  .follow-btn.on{background:rgba(247,241,230,.12);border-color:rgba(247,241,230,.2)}
+  .watch-btn{
+    height:48px;flex:1;border-radius:14px;border:0;background:var(--accent);color:#fff;
+    font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
+    box-shadow:0 10px 26px rgba(195,72,46,.28);transition:background .2s,transform .2s;
+  }
+  .watch-btn:hover{background:var(--accent-deep)}
+  .watch-btn:active{transform:scale(.985)}
+  .watch-btn .icon{width:16px;height:16px}
+
+  /* Player */
+  .player-top{position:absolute;z-index:20;top:0;left:0;right:0;padding:18px;display:flex;align-items:center;gap:9px;background:linear-gradient(0deg,rgba(0,0,0,0),rgba(0,0,0,.42))}
+  .player-top .back{flex:0 0 auto}
+  .player-top-copy{min-width:0;flex:1;padding-left:2px}
+  .player-top-copy h1{margin:0;font-size:13px;line-height:1.3;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .player-top-copy p{margin:2px 0 0;font-size:12px;color:rgba(255,255,255,.5)}
+  .player-top-actions{display:flex;gap:7px;align-items:center}
+  .player-tag{
+    height:30px;padding:0 9px;border-radius:8px;border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.08);color:rgba(255,255,255,.86);font-size:12px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  }
+  .player-tag .dot{width:4px;height:4px;border-radius:50%;background:var(--jade-soft)}
+  .video-wrap{
+    position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
+    background:#050605;
+  }
+  .video-frame{
+    position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#050605;
+  }
+  .video-frame .art{position:absolute;inset:0;width:100%;height:100%}
+  .video-frame:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.4),rgba(0,0,0,.02) 35%,rgba(0,0,0,.24))}
+  .danmaku{position:absolute;z-index:2;inset:12px 10px auto;font-size:12px;line-height:1.7;color:rgba(255,255,255,.84);text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none}
+  .danmaku span{display:block;width:max-content;max-width:80%;padding:1px 5px;background:rgba(0,0,0,.12);border-radius:3px;margin-bottom:4px;animation:dmIn .5s var(--ease) both}
+  .danmaku span:nth-child(2){margin-left:auto;animation-delay:.15s}
+  .danmaku span:nth-child(3){margin-left:18%;animation-delay:.3s}
+  @keyframes dmIn{from{opacity:0;transform:translateX(-9px)}to{opacity:1;transform:none}}
+  .center-play{
+    position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:55px;height:55px;border-radius:50%;border:1px solid rgba(255,255,255,.24);
+    background:rgba(255,255,255,.12);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    color:#fff;display:grid;place-items:center;cursor:pointer;transition:transform .22s,background .22s;
+  }
+  .center-play:hover{transform:translate(-50%,-50%) scale(1.06);background:rgba(255,255,255,.2)}
+  .center-play .icon{width:19px;height:19px;margin-left:2px}
+  .center-play.playing .icon{margin-left:0}
+  .player-bottom{position:absolute;z-index:20;left:0;right:0;bottom:0;padding:0 18px calc(22px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(0,0,0,.88),rgba(0,0,0,.22) 62%,rgba(0,0,0,0))}
+  .seek-row{display:flex;align-items:center;gap:9px}
+  .seek-row time{font:400 12px/1 var(--font-mono);color:rgba(255,255,255,.78);width:36px}
+  .seek-row time:last-child{text-align:right}
+  .seek{height:16px;flex:1;display:flex;align-items:center;cursor:pointer;position:relative}
+  .seek .track{height:3px;border-radius:2px;width:100%;background:rgba(255,255,255,.22);overflow:hidden}
+  .seek .track i{display:block;height:100%;width:11%;background:var(--accent);border-radius:2px}
+  .seek .knob{position:absolute;left:11%;width:11px;height:11px;border-radius:50%;background:#F7F1E6;transform:translateX(-50%);box-shadow:0 2px 6px rgba(0,0,0,.35)}
+  .player-controls{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:0 1px}
+  .p-btn{height:42px;min-width:42px;border:0;background:transparent;color:rgba(255,255,255,.78);display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px;cursor:pointer;border-radius:10px}
+  .p-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+  .p-btn .icon{width:18px;height:18px}
+  .p-btn.main{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff}
+  .p-btn.rate{font:500 12px/1 var(--font-mono);color:rgba(255,255,255,.82)}
+  .swipe-hint{
+    position:absolute;z-index:6;left:50%;bottom:122px;transform:translateX(-50%);
+    display:flex;flex-direction:column;align-items:center;gap:6px;color:rgba(255,255,255,.56);
+    font-size:11px;letter-spacing:.09em;pointer-events:none;white-space:nowrap;
+  }
+  .swipe-hint .icon{width:14px;height:14px;animation:swipeUp 2.8s var(--ease-soft) infinite}
+  @keyframes swipeUp{0%,100%{transform:translateY(3px);opacity:.4}45%{transform:translateY(-4px);opacity:.95}}
+
+  /* Search */
+  .search-top{position:sticky;top:0;z-index:3;padding:18px 18px 12px;background:var(--paper);border-bottom:1px solid var(--line)}
+  .search-row{display:flex;align-items:center;gap:8px}
+  .search-back{width:40px;height:44px;border:0;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+  .search-input{
+    flex:1;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--surface);
+    display:flex;align-items:center;gap:8px;padding:0 13px;box-shadow:0 5px 16px rgba(23,27,24,.04);
+  }
+  .search-input .icon{width:16px;height:16px;color:var(--muted)}
+  .search-input input{flex:1;height:100%;border:0;outline:0;background:transparent;font:12.5px var(--font-body);color:var(--ink);min-width:0}
+  .search-input input::placeholder{color:var(--muted)}
+  .search-body{padding:20px 18px 30px}
+  .search-label{display:flex;align-items:center;justify-content:space-between;margin:0 0 11px}
+  .search-label h2{margin:0;font-family:var(--font-display);font-size:17px;font-weight:600}
+  .search-label button{border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer;padding:4px}
+  .search-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+  .search-tags button{height:31px;padding:0 11px;border-radius:16px;border:1px solid var(--line);background:transparent;color:var(--ink-soft);font-size:12px;cursor:pointer}
+  .search-tags button:hover{background:var(--surface)}
+  .results{display:flex;flex-direction:column;gap:2px}
+  .result-row{display:grid;grid-template-columns:46px 1fr auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);border-top:0;border-left:0;border-right:0;background:transparent;text-align:left;cursor:pointer;color:var(--ink)}
+  .result-row .poster{width:46px;height:60px;aspect-ratio:auto;border-radius:8px}
+  .result-row .poster-title{display:none}
+  .result-row h3{margin:0;font-size:12.5px;line-height:1.3;font-weight:600}
+  .result-row p{margin:4px 0 0;font-size:12px;color:var(--muted);color:var(--muted)}
+  .result-row .icon{width:14px;height:14px;color:var(--muted)}
+  .empty-state{padding:40px 0;text-align:center;color:var(--muted)}
+  .empty-state strong{display:block;font-family:var(--font-display);font-size:18px;color:var(--ink);font-weight:600;margin-bottom:7px}
+  .empty-state p{margin:0;font-size:12px;line-height:1.6}
+  .search-sheet{position:absolute;inset:0;z-index:30;background:var(--paper);transform:translateY(100%);visibility:hidden;transition:transform .38s var(--ease),visibility 0s linear .38s;overflow-y:auto;scrollbar-width:none}
+  .search-sheet::-webkit-scrollbar{display:none}
+  .search-sheet.open{transform:translateY(0);visibility:visible;transition:transform .38s var(--ease),visibility 0s}
+  .scrim{position:absolute;inset:0;z-index:29;background:rgba(11,13,12,.3);opacity:0;pointer-events:none;transition:opacity .3s}
+  .scrim.open{opacity:1;pointer-events:auto}
+
+  /* Toast */
+  .toast{
+    position:absolute;z-index:60;left:50%;bottom:96px;transform:translate(-50%,12px);
+    background:rgba(23,27,24,.92);color:#F7F1E6;border:1px solid rgba(255,255,255,.08);
+    padding:9px 15px;border-radius:999px;font-size:11px;white-space:nowrap;opacity:0;pointer-events:none;
+    transition:opacity .25s,transform .3s var(--ease);backdrop-filter:blur(12px);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* Art slots and light-cover typography */
+  .art-slot{position:absolute;inset:0;overflow:hidden;z-index:0}
+  .art-slot svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .feature .art-slot,.detail-hero .art-slot,.video-frame .art-slot,.mini-poster .art-slot{position:absolute;inset:0}
+  .poster-copy.ink{color:#1B1A15}
+  .poster-copy.ink:after{
+    background:linear-gradient(0deg,rgba(245,239,228,.94) 0%,rgba(245,239,228,.42) 38%,rgba(245,239,228,0) 68%);
+  }
+  .poster-copy.ink .poster-title{text-shadow:0 1px 0 rgba(255,255,255,.35)}
+  .poster-copy.ink .poster-sub{color:rgba(27,26,21,.6)}
+  .poster-copy.ink .poster-heat{background:rgba(245,239,228,.62);color:rgba(27,26,21,.7)}
+  [hidden]{display:none!important}
+  .screen.detail,.screen.player{overflow:hidden}
+  .theater-feature{
+    border:0;background:transparent;text-align:left;color:inherit;width:100%;font:inherit;
+    cursor:pointer;border-radius:16px;
+  }
+  .theater-feature:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+  .theater-feature .poster{width:100%}
+  .search-sheet[inert]{pointer-events:none}
+  .app.searching .screen{display:none!important}
+  .app.searching .tabbar{display:none!important}
+
+  /* Motion & states */
+  @keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .screen.active .feature{animation-delay:.06s}
+  .screen.active .section-head{animation-delay:.1s}
+  .screen.active .grid{animation-delay:.14s}
+  .screen.active .rank-list{animation-delay:.14s}
+  @media (prefers-reduced-motion:reduce){
+    *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  }
+
+  @media (max-height:760px){
+    .stage:before{display:none}
+  }
+  @media (max-height:720px){
+    .home-intro h1{font-size:31px}
+    .feature{height:174px}
+    .detail-hero{height:292px}
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="app" id="app" data-screen="home">
+    <!-- HOME -->
+    <section class="screen home active" id="screen-home" data-screen="home" aria-label="首页">
+      <div class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-leaf"></use></svg></span>
+          <span>安心果<small>AD-FREE THEATER</small></span>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" type="button" aria-label="搜索" onclick="openSearch()">
+            <svg class="icon"><use href="#i-search"></use></svg>
+          </button>
+          <button class="icon-btn" type="button" aria-label="更多" onclick="toast('更多入口 · 概念演示')">
+            <svg class="icon"><use href="#i-menu"></use></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="home-intro">
+        <div class="eyebrow">周五 · 21:08 · 留一盏灯</div>
+        <h1>今晚，看一点<br><em>好故事。</em></h1>
+        <p>短剧、悬疑、古装。没有广告，也不烧心。</p>
+        <span class="seal" aria-hidden="true">安心<br>入戏</span>
+      </div>
+
+      <button class="search" type="button" onclick="openSearch()">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+        <span>搜索片名、演员、题材</span>
+        <span class="key" aria-hidden="true">SEARCH</span>
+      </button>
+
+      <div class="chips" role="group" aria-label="按题材筛选">
+        <button class="chip active" type="button" data-filter="all">全部</button>
+        <button class="chip" type="button" data-filter="古装">古装</button>
+        <button class="chip" type="button" data-filter="悬疑">悬疑</button>
+        <button class="chip" type="button" data-filter="都市">都市</button>
+        <button class="chip" type="button" data-filter="奇幻">奇幻</button>
+      </div>
+
+      <button class="feature" type="button" data-art="rain" onclick="goTab('theater')" aria-label="打开本周编辑片单">
+        <span class="feature-copy">
+          <span class="feature-kicker">Weekly edit · 07</span>
+          <span class="feature-title">三个夜晚，<br>三种人生。</span>
+          <span class="feature-meta">本周编辑片单 · 6 部 · 约 4 小时</span>
+        </span>
+        <span class="feature-play" aria-hidden="true"><svg class="icon fill"><use href="#i-play"></use></svg></span>
+      </button>
+
+      <div class="section-head">
+        <div>
+          <div class="section-note">NOW SHOWING / 12</div>
+          <h2 class="section-title">正在热映</h2>
+        </div>
+        <button class="arrow-link" type="button" onclick="goTab('theater')">全部 <svg class="icon"><use href="#i-chevron"></use></svg></button>
+      </div>
+
+      <div class="grid" id="home-grid">
+        <button class="show-card" type="button" data-show="xian" data-genre="古装 奇幻" aria-label="查看《灵葫仙缘：凡夫问道》">
+          <div class="poster" data-art="xian">
+            <div class="poster-copy">
+              <span class="poster-badge">爆款新剧</span>
+              <span class="poster-heat"><svg class="icon"><use href="#i-flame"></use></svg>6427万</span>
+              <span class="poster-title vertical">灵葫仙缘</span>
+            </div>
+          </div>
+          <div class="card-copy">
+            <h3 class="card-title">灵葫仙缘：凡夫问道</h3>
+            <p class="card-meta">古装 · 奇幻 · 全 30 集</p>
+            <span class="card-rank"><svg class="icon"><use href="#i-spark"></use></svg>热播榜 No.8</span>
+          </div>
+        </button>
+
+        <button class="show-card" type="button" data-show="guize" data-genre="悬疑 奇幻" aria-label="查看《全球诡异：我靠无限复活变强》">
+          <div class="poster" data-art="guize">
+            <div class="poster-copy">
+              <span class="poster-badge">新剧上线</span>
+              <span class="poster-heat"><svg class="icon"><use href="#i-flame"></use></svg>4372万</span>
+              <span class="poster-title">全球诡异</span>
+            </div>
+          </div>
+          <div class="card-copy">
+            <h3 class="card-title">全球诡异：我靠无限复活变强</h3>
+            <p class="card-meta">悬疑 · 规则怪谈 · 全 24 集</p>
+            <span class="card-rank"><svg class="icon"><use href="#i-spark"></use></svg>热度上升最快</span>
+          </div>
+        </button>
+
+        <button class="show-card" type="button" data-show="coin" data-genre="奇幻 古装" aria-label="查看《莫欺老年穷》">
+          <div class="poster" data-art="coin">
+            <div class="poster-copy">
+              <span class="poster-badge jade">口碑反转</span>
+              <span class="poster-heat"><svg class="icon"><use href="#i-flame"></use></svg>5637万</span>
+              <span class="poster-title vertical">莫欺老年穷</span>
+            </div>
+          </div>
+          <div class="card-copy">
+            <h3 class="card-title">莫欺老年穷，我一个铜板一年功力</h3>
+            <p class="card-meta">奇幻 · 逆袭 · 全 40 集</p>
+            <span class="card-rank"><svg class="icon"><use href="#i-spark"></use></svg>热播榜 No.3</span>
+          </div>
+        </button>
+
+        <button class="show-card" type="button" data-show="rain" data-genre="都市 悬疑" aria-label="查看《雨夜之下》">
+          <div class="poster" data-art="rain">
+            <div class="poster-copy">
+              <span class="poster-badge">编辑推荐</span>
+              <span class="poster-heat"><svg class="icon"><use href="#i-flame"></use></svg>3280万</span>
+              <span class="poster-title">雨夜之下</span>
+            </div>
+          </div>
+          <div class="card-copy">
+            <h3 class="card-title">雨夜之下</h3>
+            <p class="card-meta">都市 · 悬疑 · 全 18 集</p>
+            <span class="card-rank"><svg class="icon"><use href="#i-spark"></use></svg>编辑精选</span>
+          </div>
+        </button>
+
+        <button class="show-card" type="button" data-show="dragon" data-genre="悬疑 古装" aria-label="查看《镇龙钉》">
+          <div class="poster" data-art="dragon">
+            <div class="poster-copy ink">
+              <span class="poster-badge">已完结</span>
+              <span class="poster-heat"><svg class="icon"><use href="#i-flame"></use></svg>2890万</span>
+              <span class="poster-title vertical">镇龙钉</span>
+            </div>
+          </div>
+          <div class="card-copy">
+            <h3 class="card-title">镇龙钉</h3>
+            <p class="card-meta">民俗 · 悬疑 · 全 26 集</p>
+            <span class="card-rank"><svg class="icon"><use href="#i-spark"></use></svg>完结高分</span>
+          </div>
+        </button>
+
+        <button class="show-card" type="button" data-show="y1965" data-genre="都市 奇幻" aria-label="查看《小伙重生回 1965》">
+          <div class="poster" data-art="y1965">
+            <div class="poster-copy">
+              <span class="poster-badge jade">年代</span>
+              <span class="poster-heat"><svg class="icon"><use href="#i-flame"></use></svg>2104万</span>
+              <span class="poster-title">重生 1965</span>
+            </div>
+          </div>
+          <div class="card-copy">
+            <h3 class="card-title">小伙重生回 1965</h3>
+            <p class="card-meta">年代 · 逆袭 · 全 36 集</p>
+            <span class="card-rank"><svg class="icon"><use href="#i-spark"></use></svg>新剧榜 No.5</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- THEATER -->
+    <section class="screen theater dark" id="screen-theater" data-screen="theater" aria-label="剧场">
+      <div class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-leaf"></use></svg></span>
+          <span>安心果<small>THE THEATER</small></span>
+        </div>
+        <button class="icon-btn" type="button" aria-label="搜索" onclick="openSearch()">
+          <svg class="icon"><use href="#i-search"></use></svg>
+        </button>
+      </div>
+
+      <div class="theater-head">
+        <div>
+          <div class="eyebrow">CURATED / 07</div>
+          <h1>剧场</h1>
+          <p>这周，大家都在看什么。</p>
+        </div>
+        <div class="theater-issue">ISSUE<strong>07</strong></div>
+      </div>
+
+      <div class="segment" role="tablist" aria-label="剧场榜单">
+        <button class="active" type="button" role="tab" aria-selected="true" data-rank="hot">热播榜</button>
+        <button type="button" role="tab" aria-selected="false" data-rank="new">新剧</button>
+        <button type="button" role="tab" aria-selected="false" data-rank="search">热搜</button>
+      </div>
+
+      <div class="theater-feature" id="theater-feature" role="button" tabindex="0" aria-label="查看本周热播第一名"></div>
+      <div class="rank-list" id="theater-list"></div>
+      <div class="theater-foot">安心果 · 每周五更新</div>
+    </section>
+
+    <!-- MINE -->
+    <section class="screen mine" id="screen-mine" data-screen="mine" aria-label="我的">
+      <div class="profile-wrap">
+        <div class="profile-hero">
+          <div class="profile-top">
+            <div class="brand">
+              <span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-leaf"></use></svg></span>
+              <span>安心果<small>MY THEATER</small></span>
+            </div>
+            <div class="top-actions">
+              <button class="icon-btn" type="button" aria-label="外观" onclick="toast('外观跟随系统 · 概念演示')">
+                <svg class="icon"><use href="#i-moon"></use></svg>
+              </button>
+              <button class="icon-btn" type="button" aria-label="设置" onclick="toast('设置入口 · 概念演示')">
+                <svg class="icon"><use href="#i-menu"></use></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="profile-identity">
+            <div class="avatar" aria-hidden="true">安</div>
+            <div>
+              <h1>林晚</h1>
+              <p>在故事里借住一晚。</p>
+              <span class="status"><span class="dot"></span>无广告 · 不烧心</span>
+            </div>
+          </div>
+
+          <div class="profile-stats">
+            <div class="stat"><strong class="num">12</strong><span>收藏</span></div>
+            <div class="stat"><strong class="num">36</strong><span>已看</span></div>
+            <div class="stat"><strong class="num">6</strong><span>连追天数</span></div>
+          </div>
+        </div>
+
+        <div class="continue-wrap">
+          <button class="continue-card" type="button" data-show="rain" onclick="openDetail('rain', this)">
+            <span class="mini-poster" data-art="rain" aria-hidden="true"></span>
+            <div>
+              <h2>继续观看 · 雨夜之下</h2>
+              <p>第 2 集 · 看到 00:42</p>
+              <span class="progress" aria-hidden="true"><i></i></span>
+            </div>
+            <span class="continue-play" aria-hidden="true"><svg class="icon fill"><use href="#i-play"></use></svg></span>
+          </button>
+        </div>
+
+        <div class="mine-actions">
+          <button class="mine-action" type="button" onclick="toast('观看历史 · 概念演示')">
+            <span class="action-icon"><svg class="icon"><use href="#i-history"></use></svg></span><span>历史</span>
+          </button>
+          <button class="mine-action" type="button" onclick="toast('收藏 · 概念演示')">
+            <span class="action-icon"><svg class="icon"><use href="#i-star"></use></svg></span><span>收藏</span>
+          </button>
+          <button class="mine-action" type="button" onclick="toast('已屏蔽 · 概念演示')">
+            <span class="action-icon"><svg class="icon"><use href="#i-ban"></use></svg></span><span>已屏蔽</span>
+          </button>
+          <button class="mine-action" type="button" onclick="toast('设置 · 概念演示')">
+            <span class="action-icon"><svg class="icon"><use href="#i-settings"></use></svg></span><span>设置</span>
+          </button>
+        </div>
+
+        <div class="mine-section">
+          <div class="mine-tabs" role="tablist" aria-label="我的片单">
+            <button class="mine-tab active" type="button" role="tab" aria-selected="true" data-mine="history">历史</button>
+            <button class="mine-tab" type="button" role="tab" aria-selected="false" data-mine="favorites">收藏</button>
+            <button class="mine-tab" type="button" role="tab" aria-selected="false" data-mine="finished">已看完</button>
+          </div>
+          <div class="mine-filters" role="group" aria-label="观看状态筛选">
+            <button class="active" type="button" data-mine-filter="all">全部</button>
+            <button type="button" data-mine-filter="finished">已看完</button>
+            <button type="button" data-mine-filter="watching">未看完</button>
+          </div>
+          <div class="history-grid" id="mine-grid"></div>
+        </div>
+        <p class="demo-note">演示数据 · 你的观看记录只留在本机</p>
+      </div>
+    </section>
+
+    <!-- DETAIL -->
+    <section class="screen detail" id="screen-detail" data-screen="detail" aria-label="剧集详情">
+      <div class="detail-scroll">
+        <div class="detail-hero" id="detail-art" data-art="xian">
+          <div class="detail-top">
+            <button class="icon-btn glass" type="button" aria-label="返回" onclick="closeDetail()">
+              <svg class="icon"><use href="#i-back"></use></svg>
+            </button>
+            <div class="right">
+              <button class="icon-btn glass" type="button" aria-label="分享" onclick="toast('分享面板 · 概念演示')">
+                <svg class="icon"><use href="#i-share"></use></svg>
+              </button>
+              <button class="icon-btn glass" type="button" aria-label="更多" onclick="toast('更多操作 · 概念演示')">
+                <svg class="icon"><use href="#i-more"></use></svg>
+              </button>
+            </div>
+          </div>
+          <div class="detail-heading">
+            <div class="eyebrow" id="detail-kicker">古装 · 奇幻 · 逆袭</div>
+            <h1 id="detail-title">灵葫仙缘：凡夫问道</h1>
+            <div class="detail-meta">
+              <span class="score" id="detail-heat">6427万热度</span>
+              <span class="dot"></span>
+              <span id="detail-count">全 30 集</span>
+              <span class="dot"></span>
+              <span id="detail-status">更新中</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-body">
+          <div class="detail-tags" id="detail-tags"></div>
+          <p class="detail-desc clamped" id="detail-desc"></p>
+          <button class="desc-toggle" type="button" id="desc-toggle" onclick="toggleDesc()">展开简介</button>
+
+          <div class="detail-section">
+            <div class="detail-section-head">
+              <h2>选集</h2>
+              <span id="ep-note">第 1 集 · 共 30 集</span>
+            </div>
+            <div class="episodes" id="episodes"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-actions">
+        <button class="follow-btn" type="button" id="follow-btn" onclick="toggleFollow()">
+          <svg class="icon"><use href="#i-bookmark"></use></svg><span id="follow-label">追剧</span>
+        </button>
+        <button class="watch-btn" type="button" onclick="openPlayer()">
+          <svg class="icon fill"><use href="#i-play"></use></svg><span id="watch-label">立即播放</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- PLAYER -->
+    <section class="screen player" id="screen-player" data-screen="player" aria-label="播放器">
+      <div class="player-top">
+        <button class="icon-btn glass back" type="button" aria-label="返回详情" onclick="closePlayer()">
+          <svg class="icon"><use href="#i-back"></use></svg>
+        </button>
+        <div class="player-top-copy">
+          <h1 id="player-title">雨夜之下</h1>
+          <p id="player-ep">第 2 集 · 共 18 集</p>
+        </div>
+        <div class="player-top-actions">
+          <button class="player-tag" type="button" onclick="toast('横屏播放 · 概念演示')">横屏</button>
+          <button class="player-tag" type="button" id="dm-toggle" onclick="toggleDanmaku()">
+            <span class="dot"></span><span>弹幕开</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="video-wrap">
+        <div class="video-frame" id="player-art" data-art="rain">
+          <div class="danmaku" id="danmaku">
+            <span>这段配乐太绝了</span>
+            <span>他是不是看见了</span>
+            <span>别回头，快走</span>
+          </div>
+          <button class="center-play" type="button" id="center-play" aria-label="暂停" onclick="togglePlay()">
+            <svg class="icon fill" id="center-icon"><use href="#i-pause"></use></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="swipe-hint" aria-hidden="true">
+        <svg class="icon"><use href="#i-chevron-up"></use></svg>
+        <span>上滑看下一集</span>
+      </div>
+
+      <div class="player-bottom">
+        <div class="seek-row">
+          <time id="time-now" class="num">0:14</time>
+          <div class="seek" aria-hidden="true">
+            <div class="track"><i id="seek-fill"></i></div>
+            <div class="knob" id="seek-knob"></div>
+          </div>
+          <time id="time-total" class="num">2:01</time>
+        </div>
+        <div class="player-controls">
+          <button class="p-btn" type="button" aria-label="上一集" onclick="stepEpisode(-1)"><svg class="icon fill"><use href="#i-prev"></use></svg></button>
+          <button class="p-btn" type="button" aria-label="后退十秒" onclick="seekBy(-10)">-10s</button>
+          <button class="p-btn main" type="button" id="play-btn" aria-label="暂停" onclick="togglePlay()"><svg class="icon fill" id="play-icon"><use href="#i-pause"></use></svg></button>
+          <button class="p-btn" type="button" aria-label="前进十秒" onclick="seekBy(10)">+10s</button>
+          <button class="p-btn" type="button" aria-label="下一集" onclick="stepEpisode(1)"><svg class="icon fill"><use href="#i-next"></use></svg></button>
+          <button class="p-btn rate" type="button" id="rate-btn" aria-label="倍速" onclick="cycleRate()">1.0×</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEARCH OVERLAY -->
+    <div class="scrim" id="scrim" onclick="closeSearch()"></div>
+    <section class="search-sheet" id="search-sheet" aria-label="搜索" aria-hidden="true" inert>
+      <div class="search-top">
+        <div class="search-row">
+          <button class="search-back" type="button" aria-label="关闭搜索" onclick="closeSearch()">
+            <svg class="icon"><use href="#i-back"></use></svg>
+          </button>
+          <div class="search-input">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+            <input id="search-input" type="search" placeholder="搜索片名、演员、题材" autocomplete="off" aria-label="搜索片名、演员、题材">
+          </div>
+        </div>
+      </div>
+      <div class="search-body">
+        <div id="search-recent">
+          <div class="search-label" id="recent-label"><h2>最近搜索</h2><button type="button" onclick="clearRecent()">清空</button></div>
+          <div class="search-tags" id="recent-tags"></div>
+        </div>
+        <div class="search-label"><h2 id="results-title">你可能想看</h2><span class="section-note" id="results-note">FOR YOU</span></div>
+        <div class="results" id="search-results"></div>
+        <div id="search-empty" class="empty-state" hidden>
+          <strong>没有找到这部</strong>
+          <p>换个片名或题材试试。<br>安心果只收录能看的剧。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB BAR -->
+    <nav class="tabbar" aria-label="主导航">
+      <button class="tab active" type="button" data-tab="home" aria-label="首页" aria-current="page" onclick="goTab('home')">
+        <span class="tab-icon"><svg class="icon"><use href="#i-home"></use></svg></span><span>首页</span>
+      </button>
+      <button class="tab" type="button" data-tab="theater" aria-label="剧场" onclick="goTab('theater')">
+        <span class="tab-icon"><svg class="icon"><use href="#i-theater"></use></svg></span><span>剧场</span>
+      </button>
+      <button class="tab" type="button" data-tab="mine" aria-label="我的" onclick="goTab('mine')">
+        <span class="tab-icon"><svg class="icon"><use href="#i-user"></use></svg></span><span>我的</span>
+      </button>
+    </nav>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+<!-- Shared SVG paints, icons and poster artwork -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">
+  <defs>
+    <linearGradient id="g-xian" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#15130d"/><stop offset=".48" stop-color="#2b2417"/><stop offset="1" stop-color="#080907"/>
+    </linearGradient>
+    <radialGradient id="g-sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FFE1A2"/><stop offset=".42" stop-color="#E1AD57"/><stop offset="1" stop-color="#9A6225" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="g-guize" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#09090a"/><stop offset=".55" stop-color="#1f0b0b"/><stop offset="1" stop-color="#070606"/>
+    </linearGradient>
+    <linearGradient id="g-coin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a1a10"/><stop offset=".52" stop-color="#754722"/><stop offset="1" stop-color="#170d08"/>
+    </linearGradient>
+    <linearGradient id="g-rain" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#061019"/><stop offset=".5" stop-color="#112934"/><stop offset="1" stop-color="#05080b"/>
+    </linearGradient>
+    <linearGradient id="g-dragon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F0E5D2"/><stop offset=".55" stop-color="#D9D4BF"/><stop offset="1" stop-color="#B8C6B5"/>
+    </linearGradient>
+    <linearGradient id="g-1965" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E9B26A"/><stop offset=".55" stop-color="#B96535"/><stop offset="1" stop-color="#4A2117"/>
+    </linearGradient>
+    <radialGradient id="g-vignette" cx=".5" cy=".46" r=".74">
+      <stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/>
+    </radialGradient>
+    <pattern id="p-rain" width="16" height="27" patternUnits="userSpaceOnUse" patternTransform="rotate(9)">
+      <path d="M2 0 V10" stroke="#B8D0C9" stroke-width=".7" opacity=".55"/>
+      <path d="M11 13 V21" stroke="#B8D0C9" stroke-width=".45" opacity=".38"/>
+    </pattern>
+    <pattern id="p-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0 H0 V24" fill="none" stroke="#D8C8A9" stroke-width=".4" opacity=".18"/>
+    </pattern>
+    <pattern id="p-fields" width="28" height="18" patternUnits="userSpaceOnUse">
+      <path d="M0 18 L14 0 L28 18" fill="none" stroke="#4A2416" stroke-width=".55" opacity=".28"/>
+    </pattern>
+  </defs>
+</svg>
+
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M4.5 19.5C12 20 18.6 15.2 20.5 5.5 12.5 4.7 5.7 9.3 4.5 19.5Z"/><path d="M4.5 19.5C8 14.5 11.8 11.1 16.5 8.8"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.4"/><path d="m16 16 4.2 4.2"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12.2 3.2c.7 3.1-1.7 4.6-2.8 6.5-.8 1.4-.6 2.8.4 3.7.3-1.5 1.3-2.5 2.5-3.3-.1 2.2 2.1 2.8 2.1 5.1 0 2-1.6 3.6-3.9 3.6-3.2 0-5.3-2.2-5.3-5.2 0-4 3.2-7.1 7-10.4Z"/><path d="M16.4 8.7c1.7 1.3 2.5 3 2.5 5 0 2.1-.9 3.7-2.4 4.6"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.8c.5 5.6 3 8.1 8.6 8.6-5.6.5-8.1 3-8.6 8.6-.5-5.6-3-8.1-8.6-8.6C9 10.9 11.5 8.4 12 2.8Z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.3 19 12 8 18.7V5.3Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="7" y="5" width="3.4" height="14" rx="1"/><rect x="13.6" y="5" width="3.4" height="14" rx="1"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5v14" stroke-width="2.2"/><path d="M18.5 5.5 9 12l9.5 6.5v-13Z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M18 5v14" stroke-width="2.2"/><path d="M5.5 5.5 15 12l-9.5 6.5v-13Z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.8 5 7.8 12l7 7"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m5 14 7-7 7 7"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.3"/><circle cx="6" cy="12" r="2.3"/><circle cx="18" cy="18.5" r="2.3"/><path d="m8.2 10.8 7.6-4.2M8.2 13.2l7.6 4.2"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 4.5h11v15l-5.5-3.8-5.5 3.8v-15Z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3.5 10.5 8.5-7 8.5 7"/><path d="M5.5 9v10h5v-6h3v6h5V9"/></symbol>
+  <symbol id="i-theater" viewBox="0 0 24 24"><path d="M3.5 5.5h17v13h-17z"/><path d="M3.5 5.5c2.2 2 4 2 6 0 2 2 3.8 2 5.5 0 1.7 2 3.5 2 5.5 0M3.5 18.5c2.2-2 4-2 6 0 2-2 3.8-2 5.5 0 1.7-2 3.5-2 5.5 0"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.7-4 3.2-6 7-6s6.3 2 7 6"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.8A8.5 8.5 0 0 1 9.2 4.5 8.5 8.5 0 1 0 19.5 14.8Z"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 11.5a8 8 0 1 0 2.3-5.7L4 8"/><path d="M4 4.5V8h3.5M12 7.5V12l3.2 2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m6 18 12-12"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h8M16 7h4M4 17h4M12 17h8"/><circle cx="14" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+</svg>
+
+<!-- Poster artwork: each is a designed cover, not a placeholder -->
+<template id="art-xian">
+  <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="300" height="400" fill="url(#g-xian)"/>
+    <circle cx="218" cy="86" r="84" fill="url(#g-sun)" opacity=".92"/>
+    <circle cx="218" cy="86" r="55" fill="#F7DCA2" opacity=".12"/>
+    <g fill="#EACB91" opacity=".7">
+      <circle cx="46" cy="48" r="1.2"/><circle cx="74" cy="76" r=".8"/><circle cx="272" cy="45" r="1"/><circle cx="263" cy="178" r=".8"/><circle cx="32" cy="156" r=".9"/>
+    </g>
+    <path d="M0 296 60 244 104 276 156 214 214 278 300 224V400H0Z" fill="#1A1811" opacity=".78"/>
+    <path d="M0 334 52 292 98 320 154 264 222 330 300 286V400H0Z" fill="#0D0D0A" opacity=".94"/>
+    <g transform="translate(222 158)" fill="none" stroke="#E4B873" stroke-width="1.2" opacity=".72">
+      <path d="M0 0C-28 28-34 62-18 82-6 96 12 96 24 82 40 62 34 28 0 0Z"/>
+      <path d="M-18 48C-42 48-52 62-48 78-34 82-20 72-18 48Z"/>
+      <path d="M24 34C46 34 56 48 52 64 38 68 24 58 22 34Z"/>
+      <path d="M-2 96V128M-18 112H14" stroke-width="1"/>
+    </g>
+    <g stroke="#E4B873" opacity=".1"><path d="M0 184H300"/><path d="M0 224H300"/></g>
+    <rect width="300" height="400" fill="url(#g-vignette)" opacity=".26"/>
+  </svg>
+</template>
+
+<template id="art-guize">
+  <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="300" height="400" fill="url(#g-guize)"/>
+    <circle cx="150" cy="200" r="118" fill="none" stroke="#701A14" stroke-width="1" opacity=".55"/>
+    <circle cx="150" cy="200" r="96" fill="none" stroke="#A33225" stroke-width=".7" opacity=".3"/>
+    <g fill="#0D0808" stroke="#B94030" stroke-width="1.2">
+      <g transform="rotate(-13 76 192)">
+        <rect x="42" y="102" width="66" height="154" rx="2"/>
+        <path d="M52 116h46M52 126h46M52 136h30" opacity=".5"/>
+      </g>
+      <g transform="rotate(9 226 176)">
+        <rect x="194" y="84" width="64" height="150" rx="2"/>
+        <path d="M204 98h44M204 108h44M204 118h28" opacity=".5"/>
+      </g>
+      <g transform="rotate(-3 152 236)">
+        <rect x="118" y="224" width="68" height="136" rx="2"/>
+      </g>
+    </g>
+    <ellipse cx="150" cy="196" rx="70" ry="31" fill="#070606" stroke="#C34A32" stroke-width="1.1"/>
+    <circle cx="150" cy="196" r="13" fill="#D35A3E"/>
+    <circle cx="150" cy="196" r="5" fill="#0A0707"/>
+    <path d="M80 196Q150 169 220 196" fill="none" stroke="#C34A32" stroke-width=".7" opacity=".4"/>
+    <g fill="#D35A3E" opacity=".32"><circle cx="55" cy="88" r="1"/><circle cx="246" cy="325" r="1.2"/><circle cx="268" cy="65" r=".7"/><circle cx="36" cy="300" r=".8"/></g>
+    <path d="M0 330Q67 300 130 334T300 316V400H0Z" fill="#050505" opacity=".7"/>
+    <rect width="300" height="400" fill="url(#g-vignette)" opacity=".34"/>
+  </svg>
+</template>
+
+<template id="art-coin">
+  <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="300" height="400" fill="url(#g-coin)"/>
+    <g stroke="#E2B06B" opacity=".18">
+      <path d="M150 166 55 46M150 166 245 46M150 166 20 166M150 166 280 166M150 166 46 300M150 166 254 300"/>
+    </g>
+    <circle cx="150" cy="166" r="100" fill="none" stroke="#D6A45E" stroke-width="22" opacity=".48"/>
+    <circle cx="150" cy="166" r="75" fill="none" stroke="#F0CD95" stroke-width="1" opacity=".42"/>
+    <rect x="124" y="140" width="52" height="52" fill="#1A100A" stroke="#D6A45E" stroke-width="1.6"/>
+    <path d="M136 152h28M136 162h28M136 172h28M146 146v40M158 146v40" stroke="#D6A45E" stroke-width=".6" opacity=".4"/>
+    <path d="M104 400c8-86 22-120 46-128 24 8 38 46 46 128Z" fill="#160E09" opacity=".92"/>
+    <circle cx="150" cy="252" r="20" fill="#160E09"/>
+    <path d="M98 400 92 238" stroke="#0E0906" stroke-width="7"/>
+    <path d="M92 238c-12-10-18-24-16-36" stroke="#D6A45E" stroke-width="1.6" fill="none" opacity=".42"/>
+    <g fill="#F0CD95" opacity=".44"><circle cx="228" cy="96" r="1"/><circle cx="62" cy="70" r=".8"/><circle cx="252" cy="266" r=".9"/></g>
+    <rect width="300" height="400" fill="url(#g-vignette)" opacity=".48"/>
+  </svg>
+</template>
+
+<template id="art-rain">
+  <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="300" height="400" fill="url(#g-rain)"/>
+    <rect width="300" height="400" fill="url(#p-rain)" opacity=".46"/>
+    <circle cx="235" cy="125" r="72" fill="#C9D8D0" opacity=".055"/>
+    <circle cx="235" cy="125" r="36" fill="#C9D8D0" opacity=".1"/>
+    <path d="M60 239C80 148 211 148 231 239Z" fill="#080D0E" stroke="#9FB3AD" stroke-width="1.1"/>
+    <path d="M145 239v72c0 13-9 18-17 14" stroke="#9FB3AD" stroke-width="1.8" fill="none"/>
+    <path d="M0 321c54-18 78 18 132 4 58-16 86 18 168-8v83H0Z" fill="#050A0C" opacity=".92"/>
+    <path d="M0 354c54-12 92 18 148 2 60-16 96 14 152-4" stroke="#8FA9A4" stroke-width=".8" opacity=".14" fill="none"/>
+    <g stroke="#B8D0C9" stroke-width=".6" opacity=".3">
+      <path d="M24 32 18 58M64 14 58 40M274 42 268 68M252 196 246 222M36 246 30 272M280 300 274 326M118 96 112 122M190 60 184 86M92 352 86 378M206 352 200 378"/>
+    </g>
+    <rect width="300" height="400" fill="url(#g-vignette)" opacity=".44"/>
+  </svg>
+</template>
+
+<template id="art-dragon">
+  <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="300" height="400" fill="url(#g-dragon)"/>
+    <rect width="300" height="400" fill="url(#p-grid)" opacity=".6"/>
+    <path d="M0 318 64 258 106 286 162 238 220 294 300 246V400H0Z" fill="#314B3E" opacity=".22"/>
+    <g transform="rotate(-13 150 210)">
+      <rect x="95" y="80" width="110" height="272" rx="4" fill="#20372E" stroke="#D9CBAE" stroke-width="1.8"/>
+      <rect x="108" y="94" width="84" height="242" fill="none" stroke="#8CA493" stroke-width=".8" opacity=".55"/>
+      <path d="M122 110v226M150 101v241M178 110v226" stroke="#708C7A" stroke-width=".6" opacity=".45"/>
+      <g fill="#D9CBAE"><circle cx="110" cy="98" r="2.6"/><circle cx="190" cy="98" r="2.6"/><circle cx="110" cy="334" r="2.6"/><circle cx="190" cy="334" r="2.6"/></g>
+      <path d="M120 150h60M120 190h60M120 230h60M120 270h60" stroke="#D9CBAE" stroke-width=".5" opacity=".35"/>
+    </g>
+    <rect x="198" y="286" width="44" height="44" fill="#B0442E" opacity=".92" transform="rotate(-5 220 308)"/>
+    <path d="M18 366h264" stroke="#6A806F" stroke-width=".7" opacity=".35"/>
+    <rect width="300" height="400" fill="url(#g-vignette)" opacity=".1"/>
+  </svg>
+</template>
+
+<template id="art-y1965">
+  <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="300" height="400" fill="url(#g-1965)"/>
+    <circle cx="218" cy="95" r="63" fill="#FFE1A6" opacity=".88"/>
+    <circle cx="218" cy="95" r="96" fill="#FFE1A6" opacity=".1"/>
+    <path d="M0 302 52 268 92 286 132 252 188 292 238 258 300 286V400H0Z" fill="#4A2416" opacity=".64"/>
+    <g fill="#2A1710" opacity=".82">
+      <path d="M42 382v-70h62v70H82v-29H64v29Z"/>
+      <path d="M28 310h92l-13-25H41Z"/>
+      <path d="M196 386v-58h60v58h-20v-25h-19v25Z"/>
+      <path d="M184 326h84l-12-22h-60Z"/>
+    </g>
+    <g fill="none" stroke="#3A1C12" stroke-width="1.1" opacity=".5">
+      <path d="M20 350h260M20 368h260M20 386h260"/>
+    </g>
+    <g fill="none" stroke="#2A1710" stroke-width="1.2" opacity=".55">
+      <path d="M82 58c8-8 15-8 23 0M112 44c6-6 11-6 17 0"/>
+    </g>
+    <path d="M0 386h300V400H0Z" fill="#2A1710" opacity=".7"/>
+    <rect width="300" height="400" fill="url(#g-vignette)" opacity=".18"/>
+  </svg>
+</template>
+
+<script>
+(() => {
+  "use strict";
+
+  window.addEventListener("error", (e) => {
+    window.__designError = `${e.message} @ ${e.filename}:${e.lineno}`;
+  });
+  window.addEventListener("unhandledrejection", (e) => {
+    window.__designError = String(e.reason);
+  });
+
+  const app = document.getElementById("app");
+  const screens = [...document.querySelectorAll(".screen")];
+  const tabs = [...document.querySelectorAll(".tab")];
+  const tabOrder = { home: 0, theater: 1, mine: 2 };
+
+  const shows = {
+    xian: {
+      title: "灵葫仙缘：凡夫问道", short: "灵葫仙缘", kicker: "古装 · 奇幻 · 逆袭",
+      heat: "6427万", episodes: 30, duration: 128, status: "更新中", art: "xian",
+      tags: ["古装", "奇幻", "逆袭", "宿命"], progress: 0.72,
+      desc: "被逐出师门的药师之子，在山雨夜捡到一枚会呼吸的葫芦。自此，丹炉里炼的不是药，是命。"
+    },
+    guize: {
+      title: "全球诡异：我靠无限复活变强", short: "全球诡异", kicker: "悬疑 · 奇幻 · 规则怪谈",
+      heat: "4372万", episodes: 24, duration: 96, status: "更新中", art: "guize",
+      tags: ["悬疑", "规则怪谈", "无限流", "高能"], progress: 0.54,
+      desc: "深夜的电梯停在并不存在的十三楼。门开之后，每个人都拿到一张规则卡，而你已经死过一次。"
+    },
+    coin: {
+      title: "莫欺老年穷，我一个铜板一年功力", short: "莫欺老年穷", kicker: "奇幻 · 古装 · 逆袭",
+      heat: "5637万", episodes: 40, duration: 142, status: "已完结", art: "coin",
+      tags: ["奇幻", "逆袭", "爽剧", "老戏骨"], progress: 1,
+      desc: "一枚铜板，换一年功力。穷了一辈子的老人走进当铺，才发现自己最值钱的，是剩下的时间。"
+    },
+    rain: {
+      title: "雨夜之下", short: "雨夜之下", kicker: "都市 · 悬疑 · 情感",
+      heat: "3280万", episodes: 18, duration: 121, status: "更新中", art: "rain",
+      tags: ["都市", "悬疑", "情感", "雨夜"], progress: 0.38,
+      desc: "一场连下七天的雨，把整条旧街困在原地。每个人都在等雨停，只有她在等一个人回来。"
+    },
+    dragon: {
+      title: "镇龙钉", short: "镇龙钉", kicker: "民俗 · 悬疑 · 古装",
+      heat: "2890万", episodes: 26, duration: 110, status: "已完结", art: "dragon",
+      tags: ["民俗", "悬疑", "风水", "完结"], progress: 1,
+      desc: "村里每六十年钉一次龙脉。这一次，钉子下面传来的，是人的心跳。"
+    },
+    y1965: {
+      title: "小伙重生回 1965", short: "重生 1965", kicker: "年代 · 都市 · 逆袭",
+      heat: "2104万", episodes: 36, duration: 134, status: "更新中", art: "y1965",
+      tags: ["年代", "逆袭", "亲情", "成长"], progress: 0.12,
+      desc: "一觉醒来回到 1965 年的供销社。别人想着怎么回去，他先买下了整条街的糖。"
+    },
+    zhangxin: {
+      title: "掌心饵，寻娇记", short: "掌心饵", kicker: "古装 · 情感 · 悬疑",
+      heat: "1980万", episodes: 24, duration: 104, status: "更新中", art: "xian",
+      tags: ["古装", "情感", "悬疑"], progress: 0.2,
+      desc: "她掌心的那颗痣，是上一世留下的饵。有人循着它找来，也有人因此消失。"
+    },
+    luanjun: {
+      title: "乱世边军：儒骨人屠", short: "乱世边军", kicker: "历史 · 战争 · 群像",
+      heat: "1760万", episodes: 32, duration: 119, status: "已完结", art: "dragon",
+      tags: ["历史", "战争", "群像"], progress: 0.64,
+      desc: "一支被朝廷遗忘的边军，一位不肯跪的书生。乱世里，活下来的人替死人写史。"
+    }
+  };
+
+  const theaterSets = {
+    hot: ["xian", "guize", "coin", "rain", "dragon"],
+    new: ["y1965", "zhangxin", "guize", "luanjun", "rain"],
+    search: ["rain", "xian", "coin", "guize", "luanjun"]
+  };
+  const theaterLabels = { hot: "热播榜", new: "新剧榜", search: "热搜榜" };
+  const mineSets = {
+    history: ["rain", "xian", "coin", "dragon", "y1965", "guize"],
+    favorites: ["xian", "rain", "zhangxin"],
+    finished: ["dragon", "coin"]
+  };
+
+  let current = "home";
+  let detailOrigin = "home";
+  let currentShow = "xian";
+  let mineKind = "history";
+  let mineFilter = "all";
+  let searchOpen = false;
+  let descExpanded = false;
+  let toastTimer = 0;
+  const epState = { rain: 2, xian: 1 };
+  const followed = new Set(["rain"]);
+  const scrollTops = {};
+  const recentSearches = ["雨夜之下", "灵葫仙缘", "规则怪谈"];
+  const playerState = { playing: true, pos: 14, dur: 121, rate: 1, dm: true };
+
+  /* ---------- artwork ---------- */
+
+  function fillArt(el, art) {
+    if (!el || !art) return;
+    const tpl = document.getElementById("art-" + art);
+    if (!tpl) return;
+    const existing = el.querySelectorAll(":scope > .art-slot");
+    existing.forEach((n) => n.remove());
+    const slot = document.createElement("div");
+    slot.className = "art-slot";
+    slot.setAttribute("aria-hidden", "true");
+    slot.appendChild(tpl.content.cloneNode(true));
+    el.prepend(slot);
+  }
+
+  function hydrateArt(root) {
+    if (!root) return;
+    if (root.matches?.("[data-art]")) fillArt(root, root.dataset.art);
+    root.querySelectorAll?.("[data-art]").forEach((el) => fillArt(el, el.dataset.art));
+  }
+
+  /* ---------- navigation ---------- */
+
+  function updateTabs() {
+    const active = ["home", "theater", "mine"].includes(current) ? current : detailOrigin;
+    tabs.forEach((tab) => {
+      const on = tab.dataset.tab === active;
+      tab.classList.toggle("active", on);
+      if (on) tab.setAttribute("aria-current", "page");
+      else tab.removeAttribute("aria-current");
+    });
+  }
+
+  let settleTimer = 0;
+
+  function activate(name, { keepScroll = false } = {}) {
+    if (name === current) return;
+    const prev = document.getElementById("screen-" + current);
+    if (prev) scrollTops[current] = prev.scrollTop;
+    screens.forEach((screen) => {
+      const on = screen.id === "screen-" + name;
+      screen.style.display = "block";
+      screen.classList.toggle("active", on);
+      screen.toggleAttribute("inert", !on);
+      if (on) screen.removeAttribute("aria-hidden");
+      else screen.setAttribute("aria-hidden", "true");
+    });
+    app.dataset.screen = name;
+    app.scrollTop = 0;
+    const next = document.getElementById("screen-" + name);
+    current = name;
+    if (next) {
+      if (keepScroll) next.scrollTop = scrollTops[name] || 0;
+      else next.scrollTop = 0;
+    }
+    updateTabs();
+
+    // Embedded browsers can freeze CSS transitions at their first frame.
+    // Let the real browser animate, then make sure the destination is fully
+    // shown and the screen it covers is out of the way.
+    window.clearTimeout(settleTimer);
+    settleTimer = window.setTimeout(() => {
+      screens.forEach((screen) => {
+        const on = screen.id === "screen-" + name;
+        if (!on) {
+          screen.style.display = "none";
+        } else {
+          screen.style.transition = "none";
+          screen.style.opacity = "1";
+          screen.style.transform = "none";
+          requestAnimationFrame(() => {
+            screen.style.transition = "";
+            screen.style.opacity = "";
+            screen.style.transform = "";
+          });
+        }
+      });
+    }, 460);
+  }
+
+  function goTab(name) {
+    if (!(name in tabOrder) || current === name) return;
+    const from = current in tabOrder ? current : (detailOrigin in tabOrder ? detailOrigin : 0);
+    const dir = tabOrder[name] >= tabOrder[from] ? 1 : -1;
+    const next = document.getElementById("screen-" + name);
+    next.style.setProperty("--enter-x", dir > 0 ? "18px" : "-18px");
+    activate(name, { keepScroll: true });
+    window.setTimeout(() => next.style.removeProperty("--enter-x"), 620);
+  }
+
+  /* ---------- detail ---------- */
+
+  function renderDetail(id) {
+    const s = shows[id];
+    currentShow = id;
+    descExpanded = false;
+    const hero = document.getElementById("detail-art");
+    hero.dataset.art = s.art;
+    fillArt(hero, s.art);
+
+    document.getElementById("detail-kicker").textContent = s.kicker;
+    document.getElementById("detail-title").textContent = s.title;
+    document.getElementById("detail-heat").textContent = s.heat + " 热度";
+    document.getElementById("detail-count").textContent = "全 " + s.episodes + " 集";
+    document.getElementById("detail-status").textContent = s.status;
+    document.getElementById("detail-tags").innerHTML = s.tags.map((t) => `<span>${t}</span>`).join("");
+    const desc = document.getElementById("detail-desc");
+    desc.textContent = s.desc;
+    desc.classList.add("clamped");
+    const toggle = document.getElementById("desc-toggle");
+    toggle.hidden = s.desc.length <= 70;
+    toggle.textContent = "展开简介";
+
+    const chosen = Math.min(epState[id] || 1, s.episodes);
+    epState[id] = chosen;
+    const episodes = document.getElementById("episodes");
+    episodes.innerHTML = Array.from({ length: s.episodes }, (_, i) => {
+      const n = i + 1;
+      return `<button class="ep${n === chosen ? " active" : ""}" type="button" data-ep="${n}" aria-label="第 ${n} 集" aria-pressed="${n === chosen}">${n}</button>`;
+    }).join("");
+    episodes.querySelectorAll(".ep").forEach((btn) => {
+      btn.addEventListener("click", () => selectEpisode(Number(btn.dataset.ep)));
+    });
+    updateEpisodeLabels();
+    updateFollow();
+  }
+
+  function selectEpisode(n) {
+    const s = shows[currentShow];
+    epState[currentShow] = n;
+    document.querySelectorAll("#episodes .ep").forEach((el) => {
+      const on = Number(el.dataset.ep) === n;
+      el.classList.toggle("active", on);
+      el.setAttribute("aria-pressed", String(on));
+    });
+    updateEpisodeLabels();
+  }
+
+  function updateEpisodeLabels() {
+    const n = epState[currentShow] || 1;
+    const total = shows[currentShow].episodes;
+    document.getElementById("ep-note").textContent = `第 ${n} 集 · 共 ${total} 集`;
+    document.getElementById("watch-label").textContent = `播放第 ${n} 集`;
+  }
+
+  function toggleDesc() {
+    descExpanded = !descExpanded;
+    const desc = document.getElementById("detail-desc");
+    desc.classList.toggle("clamped", !descExpanded);
+    document.getElementById("desc-toggle").textContent = descExpanded ? "收起简介" : "展开简介";
+  }
+
+  function updateFollow() {
+    const on = followed.has(currentShow);
+    const btn = document.getElementById("follow-btn");
+    btn.classList.toggle("on", on);
+    document.getElementById("follow-label").textContent = on ? "已追" : "追剧";
+    btn.setAttribute("aria-pressed", String(on));
+  }
+
+  function toggleFollow() {
+    if (followed.has(currentShow)) {
+      followed.delete(currentShow);
+      toast("已取消追剧");
+    } else {
+      followed.add(currentShow);
+      toast("已加入追剧");
+    }
+    updateFollow();
+  }
+
+  function openDetail(id, fromEl) {
+    if (!shows[id]) return;
+    if (["home", "theater", "mine"].includes(current)) detailOrigin = current;
+    renderDetail(id);
+    activate("detail");
+    const scroller = document.querySelector("#screen-detail .detail-scroll");
+    if (scroller) scroller.scrollTop = 0;
+  }
+
+  function closeDetail() {
+    activate(detailOrigin, { keepScroll: true });
+  }
+
+  /* ---------- player ---------- */
+
+  function formatTime(sec) {
+    const s = Math.max(0, Math.round(sec));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  }
+
+  function renderPlayer() {
+    const s = shows[currentShow];
+    const ep = epState[currentShow] || 1;
+    playerState.dur = s.duration;
+    document.getElementById("player-title").textContent = s.title;
+    document.getElementById("player-ep").textContent = `第 ${ep} 集 · 共 ${s.episodes} 集`;
+    const art = document.getElementById("player-art");
+    art.dataset.art = s.art;
+    fillArt(art, s.art);
+    document.getElementById("time-total").textContent = formatTime(playerState.dur);
+    updatePlayerUI();
+  }
+
+  function updatePlayerUI() {
+    const pct = Math.min(1, playerState.pos / playerState.dur);
+    document.getElementById("time-now").textContent = formatTime(playerState.pos);
+    document.getElementById("seek-fill").style.width = (pct * 100) + "%";
+    document.getElementById("seek-knob").style.left = (pct * 100) + "%";
+    const icon = playerState.playing ? "#i-pause" : "#i-play";
+    document.querySelector("#play-icon use").setAttribute("href", icon);
+    document.querySelector("#center-icon use").setAttribute("href", icon);
+    const label = playerState.playing ? "暂停" : "播放";
+    document.getElementById("play-btn").setAttribute("aria-label", label);
+    document.getElementById("center-play").setAttribute("aria-label", label);
+    document.getElementById("center-play").classList.toggle("playing", playerState.playing);
+  }
+
+  function setPlaying(on) {
+    playerState.playing = on;
+    updatePlayerUI();
+  }
+
+  function togglePlay() {
+    setPlaying(!playerState.playing);
+  }
+
+  function openPlayer(id) {
+    if (id) currentShow = id;
+    playerState.pos = Math.min(14, shows[currentShow].duration - 1);
+    playerState.playing = true;
+    playerState.rate = 1;
+    document.getElementById("rate-btn").textContent = "1.0×";
+    renderPlayer();
+    activate("player");
+  }
+
+  function closePlayer() {
+    setPlaying(false);
+    activate("detail", { keepScroll: true });
+  }
+
+  function stepEpisode(delta) {
+    const s = shows[currentShow];
+    const ep = Math.max(1, Math.min(s.episodes, (epState[currentShow] || 1) + delta));
+    epState[currentShow] = ep;
+    playerState.pos = 0;
+    document.getElementById("player-ep").textContent = `第 ${ep} 集 · 共 ${s.episodes} 集`;
+    updatePlayerUI();
+    toast(`第 ${ep} 集`);
+  }
+
+  function seekBy(delta) {
+    playerState.pos = Math.max(0, Math.min(playerState.dur, playerState.pos + delta));
+    updatePlayerUI();
+  }
+
+  function cycleRate() {
+    const rates = [1, 1.25, 1.5, 2, 0.75];
+    const i = rates.indexOf(playerState.rate);
+    playerState.rate = rates[(i + 1) % rates.length];
+    document.getElementById("rate-btn").textContent =
+      (Number.isInteger(playerState.rate) ? playerState.rate.toFixed(1) : String(playerState.rate)) + "×";
+    toast(`倍速 ${playerState.rate}×`);
+  }
+
+  function toggleDanmaku() {
+    playerState.dm = !playerState.dm;
+    const box = document.getElementById("danmaku");
+    const btn = document.getElementById("dm-toggle");
+    box.hidden = !playerState.dm;
+    btn.querySelector("span:last-child").textContent = playerState.dm ? "弹幕开" : "弹幕关";
+    btn.classList.toggle("off", !playerState.dm);
+  }
+
+  window.setInterval(() => {
+    if (current !== "player" || !playerState.playing) return;
+    playerState.pos = Math.min(playerState.dur, playerState.pos + 1);
+    if (playerState.pos >= playerState.dur) playerState.playing = false;
+    updatePlayerUI();
+  }, 1000);
+
+  /* ---------- theater ---------- */
+
+  function renderTheater(kind) {
+    const ids = theaterSets[kind];
+    const first = shows[ids[0]];
+    const feature = document.getElementById("theater-feature");
+    feature.dataset.show = ids[0];
+    feature.setAttribute("role", "button");
+    feature.setAttribute("tabindex", "0");
+    feature.setAttribute("aria-label", `查看${first.title}`);
+    feature.innerHTML = `
+      <div class="poster ${first.art === "dragon" ? "poster-light" : ""}" data-art="${first.art}">
+        <div class="poster-copy${first.art === "dragon" ? " ink" : ""}">
+          <span class="poster-badge">${kind === "new" ? "新剧" : kind === "search" ? "热搜" : "NO.1"}</span>
+          <span class="poster-heat"><svg class="icon"><use href="#i-flame"></use></svg>${first.heat}</span>
+          <span class="poster-title${first.short.length <= 4 ? " vertical" : ""}">${first.short}</span>
+        </div>
+      </div>
+      <div class="theater-feature-copy">
+        <div class="rank-label">${theaterLabels[kind]} · 本周 No.1</div>
+        <h2>${first.title}</h2>
+        <p>${first.desc}</p>
+        <div class="meta-row"><span>${first.kicker}</span><span class="dot"></span><span>全 ${first.episodes} 集</span></div>
+      </div>`;
+
+    const list = document.getElementById("theater-list");
+    list.innerHTML = ids.slice(1).map((id, i) => {
+      const s = shows[id];
+      return `<button class="rank-row" type="button" data-show="${id}" aria-label="查看${s.title}">
+        <span class="rank-num">${String(i + 2).padStart(2, "0")}</span>
+        <span class="thumb" data-art="${s.art}" aria-hidden="true"></span>
+        <div><h3>${s.title}</h3><p>${s.kicker}</p></div>
+        <span class="heat">${s.heat}</span>
+      </button>`;
+    }).join("");
+
+    hydrateArt(feature);
+    hydrateArt(list);
+    feature.onclick = () => openDetail(ids[0], feature);
+    feature.onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openDetail(ids[0], feature);
+      }
+    };
+    list.querySelectorAll(".rank-row").forEach((row) => {
+      row.addEventListener("click", () => openDetail(row.dataset.show, row));
+    });
+
+    document.querySelectorAll("[data-rank]").forEach((btn) => {
+      const on = btn.dataset.rank === kind;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", String(on));
+    });
+  }
+
+  /* ---------- mine ---------- */
+
+  function renderMine() {
+    let ids = mineSets[mineKind].slice();
+    if (mineFilter === "finished") ids = ids.filter((id) => shows[id].progress >= 0.99);
+    if (mineFilter === "watching") ids = ids.filter((id) => shows[id].progress < 0.99);
+    const grid = document.getElementById("mine-grid");
+    if (!ids.length) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><strong>这里还空着</strong><p>看完的剧会留在这里，<br>方便你哪天想二刷。</p></div>`;
+    } else {
+      grid.innerHTML = ids.map((id) => {
+        const s = shows[id];
+        const done = s.progress >= 0.99;
+        const meta = done ? "已看完 · 全 " + s.episodes + " 集" : `看到 ${Math.round(s.progress * 100)}% · 全 ${s.episodes} 集`;
+        return `<button class="history-card" type="button" data-show="${id}" aria-label="查看${s.title}">
+          <div class="poster" data-art="${s.art}">
+            <div class="poster-copy${s.art === "dragon" ? " ink" : ""}">
+              <span class="poster-badge${done ? " jade" : ""}">${done ? "已看完" : Math.round(s.progress * 100) + "%"}</span>
+              <span class="poster-title${s.short.length <= 4 ? " vertical" : ""}">${s.short}</span>
+            </div>
+          </div>
+          <p class="h-title">${s.title}</p>
+          <p class="h-meta">${meta}</p>
+        </button>`;
+      }).join("");
+      hydrateArt(grid);
+      grid.querySelectorAll(".history-card").forEach((card) => {
+        card.addEventListener("click", () => openDetail(card.dataset.show, card));
+      });
+    }
+    document.querySelectorAll("[data-mine]").forEach((btn) => {
+      const on = btn.dataset.mine === mineKind;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", String(on));
+    });
+    document.querySelectorAll("[data-mine-filter]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.mineFilter === mineFilter);
+    });
+  }
+
+  /* ---------- search ---------- */
+
+  function renderRecent() {
+    const box = document.getElementById("recent-tags");
+    box.innerHTML = recentSearches.map((q) => `<button type="button" data-q="${q}">${q}</button>`).join("");
+    box.querySelectorAll("[data-q]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById("search-input");
+        input.value = btn.dataset.q;
+        renderSearch(btn.dataset.q);
+        input.focus();
+      });
+    });
+  }
+
+  function renderSearch(query = "") {
+    const q = query.trim().toLowerCase();
+    const empty = document.getElementById("search-empty");
+    const results = document.getElementById("search-results");
+    const title = document.getElementById("results-title");
+    const note = document.getElementById("results-note");
+    const recentLabel = document.getElementById("recent-label");
+    const recentTags = document.getElementById("recent-tags");
+    const hasQuery = q.length > 0;
+
+    const ids = hasQuery
+      ? Object.keys(shows).filter((id) => {
+          const s = shows[id];
+          return (s.title + s.short + s.kicker + s.tags.join(" ")).toLowerCase().includes(q);
+        })
+      : ["rain", "xian", "guize", "dragon"];
+
+    recentLabel.hidden = hasQuery;
+    recentTags.hidden = hasQuery;
+    title.textContent = hasQuery ? "搜索结果" : "你可能想看";
+    note.textContent = hasQuery ? `${ids.length} 部` : "FOR YOU";
+    empty.hidden = !hasQuery || ids.length > 0;
+    results.hidden = ids.length === 0;
+    results.innerHTML = ids.map((id) => {
+      const s = shows[id];
+      return `<button class="result-row" type="button" data-show="${id}" aria-label="查看${s.title}">
+        <span class="poster" data-art="${s.art}" aria-hidden="true"></span>
+        <div><h3>${s.title}</h3><p>${s.kicker} · ${s.heat}热度</p></div>
+        <svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg>
+      </button>`;
+    }).join("");
+    hydrateArt(results);
+    results.querySelectorAll(".result-row").forEach((row) => {
+      row.addEventListener("click", () => {
+        const id = row.dataset.show;
+        closeSearch();
+        openDetail(id);
+      });
+    });
+  }
+
+  let searchSettle = 0;
+
+  function openSearch() {
+    searchOpen = true;
+    app.classList.add("searching");
+    document.getElementById("scrim").classList.add("open");
+    const sheet = document.getElementById("search-sheet");
+    sheet.style.display = "block";
+    sheet.classList.add("open");
+    sheet.removeAttribute("inert");
+    sheet.setAttribute("aria-hidden", "false");
+    renderSearch(document.getElementById("search-input").value);
+    window.clearTimeout(searchSettle);
+    searchSettle = window.setTimeout(() => {
+      if (!searchOpen) return;
+      sheet.style.transition = "none";
+      sheet.style.transform = "translateY(0)";
+      sheet.style.visibility = "visible";
+      requestAnimationFrame(() => {
+        sheet.style.transition = "";
+        sheet.style.transform = "";
+        sheet.style.visibility = "";
+      });
+    }, 460);
+    window.setTimeout(() => document.getElementById("search-input").focus(), 260);
+  }
+
+  function closeSearch() {
+    searchOpen = false;
+    app.classList.remove("searching");
+    document.getElementById("scrim").classList.remove("open");
+    const sheet = document.getElementById("search-sheet");
+    sheet.classList.remove("open");
+    sheet.setAttribute("inert", "");
+    sheet.setAttribute("aria-hidden", "true");
+    window.clearTimeout(searchSettle);
+    searchSettle = window.setTimeout(() => {
+      if (searchOpen) return;
+      sheet.style.display = "none";
+    }, 460);
+  }
+
+  function clearRecent() {
+    recentSearches.length = 0;
+    renderRecent();
+    toast("已清空最近搜索");
+  }
+
+  /* ---------- home filters ---------- */
+
+  function filterHome(kind) {
+    document.querySelectorAll(".chip[data-filter]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.filter === kind);
+    });
+    document.querySelectorAll("#home-grid .show-card").forEach((card) => {
+      card.hidden = kind !== "all" && !card.dataset.genre.includes(kind);
+    });
+  }
+
+  /* ---------- toast ---------- */
+
+  function toast(message) {
+    const el = document.getElementById("toast");
+    el.textContent = message;
+    el.classList.add("show");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  /* ---------- listeners ---------- */
+
+  document.querySelectorAll("#home-grid .show-card").forEach((card) => {
+    card.addEventListener("click", () => openDetail(card.dataset.show, card));
+  });
+  document.querySelectorAll(".chip[data-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => filterHome(btn.dataset.filter));
+  });
+  document.querySelectorAll("[data-rank]").forEach((btn) => {
+    btn.addEventListener("click", () => renderTheater(btn.dataset.rank));
+  });
+  document.querySelectorAll("[data-mine]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      mineKind = btn.dataset.mine;
+      renderMine();
+    });
+  });
+  document.querySelectorAll("[data-mine-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      mineFilter = btn.dataset.mineFilter;
+      renderMine();
+    });
+  });
+  document.getElementById("search-input").addEventListener("input", (e) => {
+    renderSearch(e.target.value);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (searchOpen) closeSearch();
+      else if (current === "player") closePlayer();
+      else if (current === "detail") closeDetail();
+    }
+  });
+
+  /* ---------- init ---------- */
+
+  screens.forEach((screen) => {
+    if (screen.id !== "screen-home") {
+      screen.setAttribute("inert", "");
+      screen.setAttribute("aria-hidden", "true");
+    }
+  });
+  hydrateArt(document);
+  window.__design = { openDetail, activate, shows };
+  Object.assign(window, {
+    openSearch, closeSearch, clearRecent, openDetail, closeDetail, goTab, toast,
+    toggleDesc, toggleFollow, openPlayer, closePlayer, togglePlay, stepEpisode,
+    seekBy, cycleRate, toggleDanmaku
+  });
+  renderTheater("hot");
+  renderMine();
+  renderRecent();
+  renderSearch("");
+  updateTabs();
+  updatePlayerUI();
+})();
+</script>
+</body>
+</html>

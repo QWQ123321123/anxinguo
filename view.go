@@ -12,10 +12,6 @@ import (
 	"github.com/egoist/mygo/ui/mobile"
 )
 
-// brand is the green of 安心果's mark, and of what it makes its own: the
-// play button of a series, the logo, the splash.
-var brand = ui.Hex("#2E8B62")
-
 const (
 	gridPad = float32(16)
 	gridGap = float32(10)
@@ -24,10 +20,11 @@ const (
 // view is the window's shell: the page the router shows, and the bar of
 // destinations under it.
 func (a *app) view(c *ui.Context) {
-	t := c.Theme()
 	path := a.router.Path()
 	onPlayer := strings.HasPrefix(path, "/play/")
 	onSeries := strings.HasPrefix(path, "/series/")
+	onTheater := path == "/theater"
+	mainTab := path == "/discover" || onTheater || path == "/mine"
 	if a.onPlayer && !onPlayer {
 		// Left the player: let go of the video, and give the bars and the
 		// upright screen back.
@@ -44,68 +41,66 @@ func (a *app) view(c *ui.Context) {
 	}
 	a.onPlayer = onPlayer
 	a.syncSection(path)
+
+	darkPage := onPlayer || onSeries || onTheater
 	switch {
 	case onPlayer:
 		a.setWindowBackground("#000000")
 		a.setBarStyle(mygo.BarStyleLight)
-	case onSeries:
-		a.setWindowBackground("#140D09")
+	case darkPage:
+		a.setWindowBackground("#0B0D0C")
 		a.setBarStyle(mygo.BarStyleLight)
 	default:
-		a.setWindowBackground("light-dark(#FFFFFF, #1E1E1E)")
-		a.setBarStyle(mygo.BarStyleAuto)
+		a.setWindowBackground("#F5EFE4")
+		a.setBarStyle(mygo.BarStyleDark)
 	}
-	bg := t.Background
-	if onPlayer {
+
+	// The paper pages keep their light editorial identity; 剧场, a series
+	// and the player are the dark chapters.
+	theme := appTheme(false)
+	bg := theme.Background
+	switch {
+	case onPlayer:
 		bg = ui.RGB(0, 0, 0)
-	} else if onSeries {
-		bg = detailBg
+	case darkPage:
+		bg = cNight
 	}
-	ui.Column(c).Fill().Background(bg).Children(func() {
-		a.router.View(c, func(r *ui.Route) {
-			switch {
-			case r.Match("/discover"):
-				a.discoverPage(c)
-			case r.Match("/search"):
-				a.searchPage(c, r.Query("q"))
-			case r.Match("/series/{id}"):
-				a.seriesView(c, r.Param("id"))
-			case r.Match("/play/{id}"):
-				a.playerPage(c, r.Param("id"))
-			case r.Match("/mine"):
-				a.minePage(c)
-			case r.Match("/favorites"):
-				a.favoritesPage(c)
-			case r.Match("/history"):
-				a.historyPage(c)
-			case r.Match("/settings"):
-				a.settingsPage(c)
-			case r.Match("/blocked"):
-				a.blockedPage(c)
-			default:
-				a.discoverPage(c)
-			}
-		}).Grow(1).Basis(0).MinHeight(0)
-		if !onPlayer && !onSeries {
-			bar := mobile.BottomBar(c, &a.tab,
-				mobile.BarButton{Label: "发现", Icon: tabIcons[0]},
-				mobile.BarButton{Label: "搜索", Icon: tabIcons[1]},
-				mobile.BarButton{Label: "我的", Icon: tabIcons[2]},
-			)
-			if bar.Changed() {
-				switch a.tab {
-				case 0:
-					a.router.Push("/discover")
-				case 1:
-					a.router.Push("/search?q=" + url.QueryEscape(strings.TrimSpace(a.query)))
-				case 2:
-					a.router.Push("/mine")
+
+	ui.Themed(c, theme).Fill().Background(bg).Children(func() {
+		ui.Box(c).Fill().Children(func() {
+			a.router.View(c, func(r *ui.Route) {
+				switch {
+				case r.Match("/discover"):
+					a.homePage(c)
+				case r.Match("/theater"):
+					a.theaterPage(c)
+				case r.Match("/search"):
+					a.searchPageNew(c, r.Query("q"))
+				case r.Match("/series/{id}"):
+					a.seriesView(c, r.Param("id"))
+				case r.Match("/play/{id}"):
+					a.playerPage(c, r.Param("id"))
+				case r.Match("/mine"):
+					a.minePageNew(c)
+				case r.Match("/favorites"):
+					a.favoritesPage(c)
+				case r.Match("/history"):
+					a.historyPage(c)
+				case r.Match("/settings"):
+					a.settingsPage(c)
+				case r.Match("/blocked"):
+					a.blockedPage(c)
+				default:
+					a.homePage(c)
 				}
+			}).Fill()
+			if mainTab {
+				a.dock(c)
 			}
-		}
-		if !onPlayer {
-			a.updateModal(c)
-		}
+			if !onPlayer {
+				a.updateModal(c)
+			}
+		})
 	})
 }
 
@@ -148,10 +143,13 @@ func (a *app) syncSection(path string) {
 	switch {
 	case path == "/discover":
 		a.tab, a.section = 0, path
-	case path == "/search":
+	case path == "/theater":
 		a.tab, a.section = 1, path
 	case path == "/favorites", path == "/history", path == "/settings", path == "/blocked", path == "/mine":
 		a.tab, a.section = 2, path
+	case path == "/search":
+		// Search opens over the tab it came from: keep that tab chosen.
+		a.section = path
 	case strings.HasPrefix(path, "/series/"), strings.HasPrefix(path, "/play/"):
 		// keep the tab the viewer came from
 	default:
@@ -237,15 +235,21 @@ func (a *app) cardGridMode(c *ui.Context, f *feed, empty string, hideBlocked boo
 		return
 	}
 	w, _ := c.Size()
-	cols := min(5, max(2, int((w-2*gridPad+gridGap)/(112+gridGap))))
-	cellW := (w - 2*gridPad - float32(cols-1)*gridGap) / float32(cols)
-	rowH := cellW*4/3 + 46
+	cols := 2
+	if w >= 700 {
+		cols = 3
+	}
+	if w >= 1000 {
+		cols = 4
+	}
+	cellW := (w - 2*18 - float32(cols-1)*13) / float32(cols)
+	rowH := cellW*4/3 + 58
 	ui.GridView(c, &f.grid, len(cards), cellW, rowH, func(i int) {
-		a.cardCell(c, cards[i])
+		a.seriesTile(c, cards[i], cellW)
 		if i >= len(cards)-cols*2 && f.more {
 			a.loadMore(f)
 		}
-	}).Fill().Padding(6, gridPad, 24, gridPad)
+	}).Fill().Padding(8, 18, 110, 18)
 }
 
 // cardCell is a series in a grid: its poster, title and a line about it.
@@ -345,7 +349,7 @@ func (a *app) listFeed(c *ui.Context, f *feed, empty string) {
 		return
 	}
 	ui.Scroll(c).Fill().Children(func() {
-		ui.Column(c).Padding(4, gridPad, 28, gridPad).Children(func() {
+		ui.Column(c).Padding(4, gridPad, 110, gridPad).Children(func() {
 			for i, k := range cards {
 				a.listCard(c, k)
 				if i >= len(cards)-4 && f.more {
@@ -360,20 +364,8 @@ func (a *app) listFeed(c *ui.Context, f *feed, empty string) {
 func (a *app) listCard(c *ui.Context, k card) {
 	t := c.Theme()
 	saved := a.favs.has(k.ID)
-	row := mobile.ListRow(c.Key(k.ID), mobile.RowOptions{
-		Title:    k.Title,
-		Subtitle: k.Sub,
-		Leading: func() {
-			a.poster(c, k.Cover, 8).Size(48, 64)
-		},
-		Trailing: func() {
-			if k.Rank > 0 {
-				ui.Textf(c, "%d", k.Rank).FontSize(15).FontWeight(700).TextColor(t.TextMuted).FontFeatures("tnum")
-			} else if saved {
-				ui.Box(c).Size(16, 16).Draw(func(p *ui.Painter, r ui.Rect) { iconStarOn(p, r, t.TextMuted) })
-			}
-		},
-	})
+	row := ui.ButtonBase(c.Key(k.ID)).FillWidth().Height(82).Padding(8, 2, 8, 2).
+		Label(k.Title).Cursor(ui.CursorPointer)
 	row.ContextMenu(func(m *ui.Menu) {
 		if m.Item(favLabel(saved)).Chosen() {
 			a.favs.toggle(favOf(k))
@@ -381,6 +373,34 @@ func (a *app) listCard(c *ui.Context, k card) {
 		if m.Item("屏蔽这部剧").Chosen() {
 			a.blocked.add(k)
 		}
+	})
+	row.Children(func() {
+		ui.Row(c).Fill().AlignItems(ui.Center).Gap(12).Children(func() {
+			if k.Rank > 0 {
+				color := ui.RGBA(247, 241, 230, 0.42)
+				if k.Rank <= 3 {
+					color = ui.Hex("#E3A27F")
+				}
+				ui.Textf(c, "%02d", k.Rank).Font(displayFont).FontSize(17).FontWeight(400).
+					TextColor(color).Width(28).FontFeatures("tnum")
+			} else {
+				ui.Box(c).Width(0)
+			}
+			a.poster(c, k.Cover, 9).Width(46).Height(60).Shrink(0)
+			ui.Column(c).Grow(1).MinWidth(0).Gap(4).Children(func() {
+				ui.Text(c, k.Title).FontSize(13).FontWeight(600).LineHeight(1.3).MaxLines(2)
+				if k.Sub != "" {
+					ui.Text(c, k.Sub).FontSize(10.5).TextColor(t.TextMuted).SingleLine()
+				}
+			})
+			if k.HeatText != "" {
+				ui.Text(c, k.HeatText).FontSize(9.5).TextColor(ui.RGBA(247, 241, 230, 0.55)).
+					Font("monospace").Margin(0, 4, 0, 0)
+			}
+			if saved {
+				ui.Box(c).Size(15, 15).Draw(func(p *ui.Painter, r ui.Rect) { iconStarOn(p, r, t.TextMuted) })
+			}
+		})
 	})
 	if row.Clicked() {
 		a.router.Push("/series/" + k.ID)
@@ -453,7 +473,7 @@ func (a *app) rankBody(c *ui.Context) {
 		})
 	}
 	ui.Box(c).Grow(1).Basis(0).MinHeight(0).Children(func() {
-		a.listFeed(c, f, "这个榜单暂时是空的")
+		a.theaterRankFeed(c, f)
 	})
 }
 
@@ -534,7 +554,7 @@ func (a *app) hotBody(c *ui.Context, title string) {
 		a.loadHot()
 	}
 	ui.Scroll(c).Fill().Children(func() {
-		ui.Column(c).Padding(4, gridPad, 28, gridPad).Gap(16).Children(func() {
+		ui.Column(c).Padding(4, gridPad, 110, gridPad).Gap(16).Children(func() {
 			switch {
 			case a.hot == nil && a.hotErr != nil:
 				ui.Column(c).FillWidth().Padding(20).Center().Gap(10).Children(func() {

@@ -207,3 +207,54 @@ var tabIcons = []func(*ui.Painter, ui.Rect, ui.Color){
 	iconSearch,
 	iconMine,
 }
+
+// iconLeaf is 安心果's mark: one leaf, one quiet line.
+func iconLeaf(p *ui.Painter, r ui.Rect, c ui.Color) {
+	var l ui.Path
+	l.MoveTo(r.X+r.W*0.16, r.Y+r.H*0.82).
+		QuadTo(r.X+r.W*0.42, r.Y+r.H*0.78, r.X+r.W*0.56, r.Y+r.H*0.56).
+		QuadTo(r.X+r.W*0.72, r.Y+r.H*0.30, r.X+r.W*0.86, r.Y+r.H*0.16).
+		QuadTo(r.X+r.W*0.78, r.Y+r.H*0.68, r.X+r.W*0.47, r.Y+r.H*0.82).
+		QuadTo(r.X+r.W*0.30, r.Y+r.H*0.90, r.X+r.W*0.16, r.Y+r.H*0.82)
+	l.MoveTo(r.X+r.W*0.25, r.Y+r.H*0.78).
+		QuadTo(r.X+r.W*0.48, r.Y+r.H*0.62, r.X+r.W*0.72, r.Y+r.H*0.38)
+	iconStroke(p, &l, c)
+}
+
+// iconTheater is a curtain and a stage, for 剧场.
+func iconTheater(p *ui.Painter, r ui.Rect, c ui.Color) {
+	var l ui.Path
+	l.MoveTo(r.X+r.W*0.14, r.Y+r.H*0.22).
+		LineTo(r.X+r.W*0.86, r.Y+r.H*0.22).
+		LineTo(r.X+r.W*0.86, r.Y+r.H*0.82).
+		LineTo(r.X+r.W*0.14, r.Y+r.H*0.82).Close()
+	l.MoveTo(r.X+r.W*0.14, r.Y+r.H*0.22).
+		QuadTo(r.X+r.W*0.34, r.Y+r.H*0.42, r.X+r.W*0.50, r.Y+r.H*0.22).
+		QuadTo(r.X+r.W*0.66, r.Y+r.H*0.42, r.X+r.W*0.86, r.Y+r.H*0.22)
+	l.MoveTo(r.X+r.W*0.14, r.Y+r.H*0.82).
+		QuadTo(r.X+r.W*0.34, r.Y+r.H*0.62, r.X+r.W*0.50, r.Y+r.H*0.82).
+		QuadTo(r.X+r.W*0.66, r.Y+r.H*0.62, r.X+r.W*0.86, r.Y+r.H*0.82)
+	iconStroke(p, &l, c)
+}
+
+func iconChevron(p *ui.Painter, r ui.Rect, c ui.Color) {
+	var l ui.Path
+	l.MoveTo(r.X+r.W*0.38, r.Y+r.H*0.22).
+		LineTo(r.X+r.W*0.66, r.Y+r.H*0.50).
+		LineTo(r.X+r.W*0.38, r.Y+r.H*0.78)
+	iconStroke(p, &l, c)
+}
+
+func iconSpark(p *ui.Painter, r ui.Rect, c ui.Color) {
+	cx, cy := r.X+r.W/2, r.Y+r.H/2
+	var l ui.Path
+	l.MoveTo(cx, r.Y+r.H*0.12).
+		LineTo(cx+r.W*0.13, cy-r.H*0.13).
+		LineTo(r.X+r.W*0.88, cy).
+		LineTo(cx+r.W*0.13, cy+r.H*0.13).
+		LineTo(cx, r.Y+r.H*0.88).
+		LineTo(cx-r.W*0.13, cy+r.H*0.13).
+		LineTo(r.X+r.W*0.12, cy).
+		LineTo(cx-r.W*0.13, cy-r.H*0.13).Close()
+	p.FillPath(&l, c)
+}

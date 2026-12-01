@@ -26,7 +26,7 @@ type settingsState struct {
 // --- 收藏 ---
 
 func (a *app) favoritesPage(c *ui.Context) {
-	a.topBar(c, "收藏", true, nil)
+	a.pageBar(c, "收藏")
 	ui.Box(c).Grow(1).Basis(0).MinHeight(0).Children(func() {
 		a.favFeedFor()
 		if len(a.favs.list) == 0 {
@@ -62,7 +62,7 @@ func (a *app) favFeedFor() {
 
 func (a *app) historyPage(c *ui.Context) {
 	t := c.Theme()
-	a.topBar(c, "最近播放", true, nil)
+	a.pageBar(c, "最近播放")
 	ui.Row(c).Padding(2, gridPad, 6, gridPad).Gap(4).Children(func() {
 		for _, f := range []struct{ id, label string }{
 			{"", "全部"}, {"want", "想看"}, {"watching", "正在看"}, {"done", "已看完"},
@@ -149,7 +149,7 @@ func historyPercent(w watch) int {
 
 func (a *app) blockedPage(c *ui.Context) {
 	t := c.Theme()
-	a.topBar(c, "已屏蔽的短剧", true, nil)
+	a.pageBar(c, "已屏蔽的短剧")
 	ui.Box(c).Grow(1).Basis(0).MinHeight(0).Children(func() {
 		if len(a.blocked.list) == 0 {
 			ui.Column(c).Fill().Padding(24).Center().Children(func() {
@@ -188,7 +188,7 @@ func (a *app) settingsPage(c *ui.Context) {
 		a.settings.url, a.settings.token = s.URL, s.Token
 		a.settings.loaded = true
 	}
-	a.topBar(c, "设置", true, nil)
+	a.pageBar(c, "设置")
 	ui.Box(c).Grow(1).Basis(0).MinHeight(0).Children(func() {
 		ui.Scroll(c).Fill().Children(func() {
 			ui.Column(c).Gap(18).Padding(4, gridPad, 32, gridPad).Children(func() {
@@ -275,7 +275,7 @@ func (a *app) settingsPage(c *ui.Context) {
 				mobile.Section(c, "关于", func() {
 					mobile.ListRow(c.Key("about"), mobile.RowOptions{
 						Title:    "安心果",
-						Subtitle: "0.1.0 · 无广告、不烧心",
+						Subtitle: currentVersion() + " · 无广告、不烧心",
 					})
 					mobile.ListRow(c.Key("source"), mobile.RowOptions{
 						Title:    "开源项目",

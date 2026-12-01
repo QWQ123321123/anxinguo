@@ -38,8 +38,15 @@ type app struct {
 	cacheDir string
 
 	// The shell: which tab, and the section its pages belong to.
-	tab     int // 0 发现, 1 搜索, 2 我的
+	tab     int // 0 首页, 1 剧场, 2 我的
 	section string
+
+	// 剧场: which board shows.
+	theaterTab int // 0 热播榜, 1 新剧, 2 热搜
+
+	// 我的: which list and status show.
+	mineTab    int    // 0 历史, 1 收藏, 2 已看完
+	mineFilter string // all, finished, watching
 
 	// 发现: 推荐, 排行榜, 新剧上线, 热搜.
 	discoverTab  int
@@ -93,22 +100,23 @@ func newApp(dataDir, cacheDir string) *app {
 	// streams through the local proxy, so let the old files go.
 	go func() { _ = os.RemoveAll(filepath.Join(cacheDir, "episodes")) }()
 	a := &app{
-		ready:     make(chan struct{}),
-		router:    ui.NewRouter("/discover"),
-		dataDir:   dataDir,
-		cacheDir:  cacheDir,
-		section:   "/discover",
-		feeds:     map[string]*feed{},
-		series:    map[string]*seriesPage{},
-		futures:   map[string]*future{},
-		prepares:  map[string]*prepareJob{},
-		sources:   map[string]preparedSource{},
-		danmaku:   map[string]*danmakuTrack{},
-		danmakuOn: danmakuOn(dataDir),
-		hist:      loadHistory(dataDir),
-		favs:      loadFavorites(dataDir),
-		blocked:   loadBlocked(dataDir),
-		updater:   loadUpdater(dataDir),
+		ready:      make(chan struct{}),
+		router:     ui.NewRouter("/discover"),
+		dataDir:    dataDir,
+		cacheDir:   cacheDir,
+		section:    "/discover",
+		mineFilter: "all",
+		feeds:      map[string]*feed{},
+		series:     map[string]*seriesPage{},
+		futures:    map[string]*future{},
+		prepares:   map[string]*prepareJob{},
+		sources:    map[string]preparedSource{},
+		danmaku:    map[string]*danmakuTrack{},
+		danmakuOn:  danmakuOn(dataDir),
+		hist:       loadHistory(dataDir),
+		favs:       loadFavorites(dataDir),
+		blocked:    loadBlocked(dataDir),
+		updater:    loadUpdater(dataDir),
 	}
 	a.update = func(fn func()) {
 		<-a.ready
@@ -178,7 +186,7 @@ func main() {
 			MinWidth:        360,
 			MinHeight:       600,
 			StateKey:        "main",
-			BackgroundColor: "light-dark(#FFFFFF, #1E1E1E)",
+			BackgroundColor: "#F5EFE4",
 			Content:         ui.View(a.view),
 		})
 		// The Android window around the player; other platforms have

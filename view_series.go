@@ -11,27 +11,13 @@ import (
 
 const episodesPerPart = 30
 
-// 详情页的深色暖调，取自红果短剧的详情页：一杯热茶的颜色，而不是白底。
+// 详情页的深色暖调：墨绿黑、奶油字和朱砂动作，和纸色的首页分开。
 var (
-	detailBg    = ui.Hex("#140D09")
-	detailTop   = ui.Hex("#3B2415")
-	detailCream = ui.Hex("#F4EBE1")
-	detailInk   = ui.Hex("#1A110B")
-	detailTheme = func() *ui.Theme {
-		t := *ui.DarkTheme()
-		t.Background = detailBg
-		t.Surface = ui.Hex("#241A13")
-		t.SurfaceHover = ui.Hex("#2F2118")
-		t.SurfacePressed = ui.Hex("#3A291D")
-		t.Border = ui.RGBA(255, 255, 255, 0.08)
-		t.Text = ui.Hex("#F7EFE6")
-		t.TextMuted = ui.Hex("#B9A795")
-		t.Accent = ui.Hex("#C58C4E")
-		t.AccentHover = ui.Hex("#D39C5C")
-		t.AccentPressed = ui.Hex("#B57C3F")
-		t.AccentText = detailInk
-		return &t
-	}()
+	detailBg    = cNight
+	detailTop   = ui.Hex("#171D18")
+	detailCream = cCream
+	detailInk   = cInk
+	detailTheme = darkStageTheme()
 )
 
 func (a *app) seriesView(c *ui.Context, id string) {
@@ -154,17 +140,19 @@ func (a *app) seriesHero(c *ui.Context, sp *seriesPage) {
 	t := c.Theme()
 	s := sp.series
 	ui.Row(c).Gap(14).AlignItems(ui.Start).Children(func() {
-		ui.Box(c).Size(112, 149).Shrink(0).Radius(10).Clip().Children(func() {
-			a.poster(c, s.CoverURL, 10).Fill()
+		ui.Box(c).Size(112, 149).Shrink(0).Radius(14).Clip().Children(func() {
+			a.poster(c, s.CoverURL, 14).Fill()
 		})
 		ui.Column(c).Grow(1).MinWidth(0).Gap(7).Children(func() {
-			ui.Text(c, s.Title).FontSize(22).Bold().MaxLines(2).LetterSpacing(-0.2)
+			ui.Text(c, s.Title).Font(displayFont).FontSize(25).FontWeight(600).
+				LineHeight(1.12).MaxLines(2).LetterSpacing(-0.5)
 			ui.Text(c, seriesMeta(s)).FontSize(12).TextColor(t.TextMuted).MaxLines(2)
 			if tags := seriesTags(s); len(tags) > 0 {
 				ui.Row(c).Wrap().Gap(6).Children(func() {
 					for _, tag := range tags {
-						ui.Text(c, tag+" ›").FontSize(11).TextColor(t.Text.Alpha(0.86)).
-							Padding(4, 9).Radius(6).Background(ui.RGBA(255, 255, 255, 0.07)).SingleLine()
+						ui.Text(c, tag).FontSize(11).TextColor(t.Text.Alpha(0.82)).
+							Padding(4, 9).Radius(6).Border(1, ui.RGBA(247, 241, 230, 0.12)).
+							Background(ui.RGBA(255, 255, 255, 0.04)).SingleLine()
 					}
 				})
 			}
@@ -185,7 +173,14 @@ func (a *app) seriesTabs(c *ui.Context, sp *seriesPage) {
 			b := ui.ButtonBase(c.Key(fmt.Sprintf("series-tab-%d", i))).
 				Height(46).Padding(0, 0).Label(label).Cursor(ui.CursorPointer)
 			b.Children(func() {
-				ui.Text(c, label).FontSize(15).FontWeight(weight).TextColor(color)
+				ui.Column(c).Gap(8).Children(func() {
+					ui.Text(c, label).FontSize(15).FontWeight(weight).TextColor(color)
+					if on {
+						ui.Box(c).FillWidth().Height(2).Radius(1).Background(t.Accent)
+					} else {
+						ui.Box(c).FillWidth().Height(2)
+					}
+				})
 			})
 			if b.Clicked() && !on {
 				sp.tab = i
@@ -235,7 +230,7 @@ func (a *app) episodeSection(c *ui.Context, sp *seriesPage) {
 		return
 	}
 	ui.Row(c).Gap(10).AlignItems(ui.Center).Padding(12, 0, 0, 0).Children(func() {
-		ui.Text(c, "剧集").FontSize(17).Bold()
+		ui.Text(c, "剧集").Font(displayFont).FontSize(19).FontWeight(600)
 		ui.Spacer(c)
 		ui.Textf(c, "%s · 共 %d 集", episodesLabel(s), len(sp.episodes)).
 			FontSize(12).TextColor(t.TextMuted)

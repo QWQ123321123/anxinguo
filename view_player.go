@@ -37,8 +37,7 @@ func (a *app) playerView(c *ui.Context) {
 	if st == nil {
 		return
 	}
-	dark := *ui.DarkTheme()
-	dark.Accent = brand
+	dark := *darkStageTheme()
 	black := ui.RGB(0, 0, 0)
 	// The controls stay: on some Android builds the video's native view
 	// takes the touches once it is on screen, and a hidden bar could not be

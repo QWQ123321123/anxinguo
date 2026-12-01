@@ -26,14 +26,19 @@ flowchart LR
     Covers --> Cache[(缓存目录)]
 ```
 
-界面上只有一个窗口。发现、搜索、我的、详情、设置和播放都是主窗口里的 `ui.Router` 页面；进入 `/play/{id}` 时隐藏底部 Tab 和系统栏，返回时恢复。视频用 MyGo 的 `videoplayer` 插件播放，底层是 Android 的 `MediaPlayer`；没有网页。播放器读的是进程内 `127.0.0.1` 上的随机端口，由 `proxy.go` 把 CENC 的 Range 解成明文后转发。
+界面上只有一个窗口。首页、剧场、搜索、我的、详情、设置和播放都是主窗口里的 `ui.Router` 页面；底部悬浮 Dock 只在首页、剧场和我的显示，进入 `/play/{id}` 时再隐藏系统栏，返回时恢复。Router 让页面滑动/淡入切换。视频用 MyGo 的 `videoplayer` 插件播放，底层是 Android 的 `MediaPlayer`；没有网页。播放器读的是进程内 `127.0.0.1` 上的随机端口，由 `proxy.go` 把 CENC 的 Range 解成明文后转发。
 
 ## 代码地图
 
 | 文件 | 负责什么 |
 | --- | --- |
 | `main.go` | `app` 结构体、启动、主窗口、生命周期 |
-| `view.go` | 外壳、底部 Tab、发现（推荐/排行/新剧/热搜）、搜索、我的、列表卡片 |
+| `view.go` | 外壳、Dock 显示规则、页面主题、列表卡片、排行榜/新剧/热搜的通用 body |
+| `view_redesign.go` | 「灯下剧场」首页、悬浮 Dock、编辑精选、海报卡、纸色页头 |
+| `view_theater.go` | 剧场：深色刊头、热播榜特写与编号榜单、新剧/热搜分段 |
+| `view_mine.go` | 我的：渐变身份卡、继续观看、历史/收藏/已看完片单 |
+| `view_search.go` | 搜索页：顶部输入框、热搜与双列结果 |
+| `theme.go` | 暖纸/夜色两套主题与设计色板 |
 | `view_series.go` | 剧集详情：海报、播放/收藏/想看、选季、选集 |
 | `view_player.go` | 播放页：原生播放器、上下控制栏、弹幕层、上下滑换集的整页过渡 |
 | `view_settings.go` | 收藏、最近播放、已屏蔽、设置 |

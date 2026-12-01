@@ -17,8 +17,10 @@
 
 ## 功能
 
-- **发现**：推荐、排行榜（按类型和榜单）、新剧上线（前后两周的日历）、热搜榜
-- **搜索**：搜索短剧；同一部剧的各季按顺序排好
+- **首页**：日期问候、搜索入口、本周编辑精选、正在热映双列海报墙；卡片带 TOP 名次、热度与观看进度
+- **剧场**：热播榜（按类型和榜单）、新剧上线（前后两周的日历）、热搜榜；深色刊物式布局，榜首特写 + 编号榜单
+- **我的**：本机身份卡、继续观看、历史 / 收藏 / 已看完三段片单；历史可按全部 / 已看完 / 未看完筛选
+- **搜索**：从首页或剧场顶部进入；同一部剧的各季按顺序排好
 - **收藏**：剧集页收藏，或在列表里长按卡片；「我的」页进入收藏
 - **想看 / 最近播放**：记住每集看到第几秒；最近播放可按「想看 / 正在看 / 已看完」筛选；一点接着看
 - **连播**：一集放完自动下一集，一季看完接下一季
@@ -32,19 +34,23 @@
 - **屏蔽**：列表里长按「屏蔽这部剧」，重启后仍然生效，可在设置里解除
 - **签名容灾**：可填自己部署的 openhongguo-signer；内置签名取不到播放地址时改用它
 - **自托管更新**：在设置里填更新清单地址，启动/每日检查；下载校验 SHA-256 后交给系统安装器，用户确认安装
-- 跟随系统的浅色 / 深色外观；主界面竖屏，播放页可横屏
+- 两套「灯下剧场」主题：首页和「我的」用暖纸色，剧场、详情和播放器用夜色；主界面竖屏，播放页可横屏
 
 ## 截图
 
 截图由 `ui.NewTester` 离屏渲染；封面和视频画面是占位，用于展示布局、控制栏和弹幕。
 
-| 发现 | 热搜 |
+| 首页 | 剧场 |
 | :---: | :---: |
-| ![发现](docs/screenshots/discover.png) | ![热搜](docs/screenshots/hot.png) |
+| ![首页](docs/screenshots/discover.png) | ![剧场](docs/screenshots/theater.png) |
+| **我的** | **搜索** |
+| ![我的](docs/screenshots/mine.png) | ![搜索](docs/screenshots/search.png) |
 | **剧集详情** | **播放器** |
 | ![剧集详情](docs/screenshots/series.png) | ![播放器](docs/screenshots/player.png) |
-| **我的** | **设置** |
-| ![我的](docs/screenshots/mine.png) | ![设置](docs/screenshots/settings.png) |
+| **设置** | **收藏** |
+| ![设置](docs/screenshots/settings.png) | ![收藏](docs/screenshots/favorites.png) |
+
+完整设计稿和可交互原型在 [原型/安心果-ui-redesign.html](原型/安心果-ui-redesign.html)。
 
 ## 从源码构建
 
@@ -125,7 +131,7 @@ AX_SCREENSHOTS=/tmp/anxinguo-shots go test -run TestScreens
 
 完整的模块图、线程模型和播放链路见 [docs/architecture.md](docs/architecture.md)。一句话版本：
 
-1. **UI**：`ui` + `ui/mobile` 原生控件，单窗口 + `ui.Router`，底部三个 Tab（发现 / 搜索 / 我的）。页面状态全部属于主线程，后台工作通过 `Window.Update` 交回。
+1. **UI**：`ui` + `ui/mobile` 原生控件，单窗口 + `ui.Router`，底部悬浮 Dock（首页 / 剧场 / 我的），搜索是页顶入口。首页和「我的」是暖纸色，剧场、详情和播放器是夜色；页面切换用 Router 的滑动/淡入过渡。页面状态全部属于主线程，后台工作通过 `Window.Update` 交回。
 2. **数据**：`feed` + `fetcher` 分页；卡片按 ID 去重；失败按 2/4/8/16 秒退避；推荐首页缓存到磁盘，启动先显示缓存。
 3. **播放**：`ResolvePlayback` 解析 → 选最高质量的单文件 MP4 → 取 CENC 密钥 → 读前 64 KB 由 `cenc.Open` 解析 `moov` → 注册到 `127.0.0.1` 的本地代理 → `videoplayer`（Android MediaPlayer）播放代理 URL。播放器每请求一段 Range，代理就向 CDN 取同一段、原地解密、转发；下一集在后台按同样方式预取。
 4. **CENC**：`internal/cenc` 在**不改变任何字节位置**的前提下把加密 MP4 变成明文 MP4（样本原地 AES-CTR 解密，加密标记 box 改成等长的明文 box），所以明文的任意区间就是密文同一区间解密后的结果，可以边取边解、任意 seek。

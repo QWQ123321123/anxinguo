@@ -29,19 +29,20 @@ func TestScreens(t *testing.T) {
 	a.home = newFeed(nil)
 	a.home.started, a.home.more = true, false
 	a.home.add(page{cards: sampleCards()})
-	for _, tab := range []int{0, 1, 2, 3} {
-		a.discoverTab = tab
-		a.prepareRank()
-		a.prepareNew()
-		a.prepareHot()
-		saveShot(t, dir, fmt.Sprintf("discover-%d", tab), a.view, nil)
-		t.Logf("after tab %d: %d", tab, a.discoverTab)
-	}
+	saveShot(t, dir, "discover", a.view, nil)
 
+	a.prepareRank()
+	a.theaterTab = 0
+	saveShot(t, dir, "theater", a.view, func() { a.router.Push("/theater") })
+
+	a.hist.record(watch{SeriesID: "rain", Title: "雨夜之下", Episode: 2, Position: 42,
+		Duration: 121, Total: 18, Episodes: map[int]episodeWatch{2: {Position: 42, Duration: 121}}})
+	a.hist.record(watch{SeriesID: "s1", Title: "夏日限定心动", Episode: 8, Position: 88,
+		Duration: 128, Total: 12, Episodes: map[int]episodeWatch{8: {Position: 88, Duration: 128}}})
+	a.favs.add(fav{SeriesID: "s1", Title: "夏日限定心动", Episodes: 12})
 	saveShot(t, dir, "mine", a.view, func() { a.router.Push("/mine") })
 
 	saveShot(t, dir, "favorites", a.view, func() {
-		a.favs.add(fav{SeriesID: "s1", Title: "夏日限定心动", Episodes: 12})
 		a.router.Push("/favorites")
 	})
 
@@ -86,7 +87,7 @@ func TestScreens(t *testing.T) {
 	a.player.player = &videoplayer.Player{} // only to let the overlay draw
 	saveShot(t, dir, "player-controls", func(c *ui.Context) {
 		dark := *ui.DarkTheme()
-		dark.Accent = brand
+		dark.Accent = cAccent
 		ui.Themed(c, &dark).Fill().Background(ui.RGB(0, 0, 0)).Children(func() {
 			ui.Box(c).Fill().Background(ui.Hex("#1B2A24"))
 			ui.Box(c).Absolute().Fill().PassThrough().Draw(func(p *ui.Painter, r ui.Rect) {

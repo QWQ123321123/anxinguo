@@ -29,6 +29,9 @@ type card struct {
 	// Episodes is how many episodes the series has, when the page that
 	// listed it said: Sub may say something else, as a chart's score.
 	Episodes int `json:"episodes,omitempty"`
+	// HeatText is the heat a card shows over its cover: 4165万, 2550万热度,
+	// or a score a chart gave it.
+	HeatText string `json:"heat_text,omitempty"`
 }
 
 // page is what a feed's fetch returns.
@@ -179,7 +182,7 @@ func (a *app) rankFetcher(content, board string) fetcher {
 				sub = episodeCount(it.EpisodeCount)
 			}
 			out.cards = append(out.cards, card{ID: it.SeriesID, Title: it.Title, Cover: it.CoverURL, Sub: sub,
-				Rank: it.Position, Episodes: it.EpisodeCount})
+				Rank: it.Position, Episodes: it.EpisodeCount, HeatText: it.Score})
 		}
 		return out, nil
 	}
@@ -198,7 +201,7 @@ func (a *app) newFetcher(date string) fetcher {
 				sub = it.Note
 			}
 			out.cards = append(out.cards, card{ID: it.SeriesID, Title: it.Title, Cover: it.CoverURL, Sub: sub,
-				Episodes: it.EpisodeCount})
+				Episodes: it.EpisodeCount, HeatText: it.Heat})
 		}
 		return out, nil
 	}
