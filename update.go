@@ -25,7 +25,7 @@ import (
 // defaultUpdateURL is where release builds look for update.json. It is a
 // variable so a build can set it without touching the sources:
 //
-//	GOFLAGS='-ldflags=-X=anxinguo.defaultUpdateURL=https://…/update.json' go tool mygo build -platform android
+//	MYGO_LDFLAGS='-X main.defaultUpdateURL=https://…/update.json' go tool mygo build -platform android
 //
 // Empty disables updates; a development build can still keep a URL in
 // updater.json.
@@ -226,7 +226,7 @@ func currentVersion() string {
 	if v := mygo.App.Version(); v != "" {
 		return v
 	}
-	return "0.2.2"
+	return "0.2.3"
 }
 
 // currentVersionCode is the installed versionCode, from Android when it

@@ -15,16 +15,16 @@
 ### 1. 打包
 
 ```sh
-# 1. 修改 mygo.json 的 version，例如 0.2.2；versionCode 由 MyGo 按
+# 1. 修改 mygo.json 的 version，例如 0.2.3；versionCode 由 MyGo 按
 #    major*10000 + minor*100 + patch 自动计算
 export MYGO_ANDROID_KEYSTORE_PASSWORD=...
 export MYGO_ANDROID_KEY_PASSWORD=...
 export ANXINGUO_UPDATE_URL='https://<bucket>.<region>.aliyuncs.com/anxinguo/update.json'
-GOFLAGS="-ldflags=-X=anxinguo.defaultUpdateURL=$ANXINGUO_UPDATE_URL" \
+MYGO_LDFLAGS="-X main.defaultUpdateURL=$ANXINGUO_UPDATE_URL" \
   go tool mygo build -platform android
 
 # 2. 生成哈希
-shasum -a 256 build/android/an-xin-guo-0.2.2.apk
+shasum -a 256 build/android/an-xin-guo-0.2.3.apk
 ```
 
 正式更新必须使用固定的 release keystore；debug key 每台机器不同，无法覆盖安装。签名密钥的生成和保管见 README 的构建章节。
@@ -35,9 +35,9 @@ shasum -a 256 build/android/an-xin-guo-0.2.2.apk
 
 ```json
 {
-  "version": "0.2.2",
-  "versionCode": 202,
-  "url": "https://dl.example.com/anxinguo/an-xin-guo-0.2.2.apk",
+  "version": "0.2.3",
+  "versionCode": 203,
+  "url": "https://dl.example.com/anxinguo/an-xin-guo-0.2.3.apk",
   "sha256": "eefb974a45e847f3660c4e8d69de707b340ca0ac0e95254efff5008b87d29c1c",
   "notes": "新增自托管更新、横竖屏切换和滑动换集。"
 }
@@ -81,7 +81,7 @@ FileProvider 由 MyGo 宿主声明（`<applicationId>.mygo.files`，覆盖 `cach
 
 ```sh
 mkdir -p /tmp/update-host
-cp build/android/an-xin-guo-0.2.2.apk /tmp/update-host/
+cp build/android/an-xin-guo-0.2.3.apk /tmp/update-host/
 # 写 update.json，url 用 http://10.0.2.2:8000/...
 python3 -m http.server 8000 --bind 0.0.0.0 --directory /tmp/update-host
 ```
@@ -98,7 +98,7 @@ python3 -m http.server 8000 --bind 0.0.0.0 --directory /tmp/update-host
 adb shell appops set com.anxinguo.app REQUEST_INSTALL_PACKAGES allow
 ```
 
-启动应用，等自动检查或到设置页点「检查更新」。下载完成后系统安装器会出现，确认即可。正式构建用上面的 `GOFLAGS` 把 HTTPS 地址写进 APK。
+启动应用，等自动检查或到设置页点「检查更新」。下载完成后系统安装器会出现，确认即可。正式构建用上面的 `MYGO_LDFLAGS` 把 HTTPS 地址写进 APK。
 
 **注意**：ATD/SwiftShader 模拟器在播放页和启动阶段容易 ANR，截图也会黑屏；更新请求和 `last_check` 可以先在 logcat / `updater.json` / 服务器日志里确认，完整安装流程建议在真机上验证。
 
