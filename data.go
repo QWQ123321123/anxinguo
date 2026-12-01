@@ -197,7 +197,7 @@ func (a *app) newFetcher(date string) fetcher {
 		}
 		out := page{cursor: r.Cursor, more: r.HasMore, dates: r.Dates}
 		for _, it := range r.Items {
-			sub := it.Heat
+			sub := episodeCount(it.EpisodeCount)
 			if !it.Online && it.Note != "" {
 				sub = it.Note
 			}

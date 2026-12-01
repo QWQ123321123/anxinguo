@@ -91,7 +91,7 @@ func (a *app) homePage(c *ui.Context) {
 	}
 	if len(cards) == 0 {
 		ui.List(c, &a.homeList, 1, func(i int) { a.homeHeader(c, cards) }).
-			Fill().Padding(8, 18, 108, 18)
+			Fill().Padding(10, 18, 148, 18)
 		return
 	}
 	rows := (len(cards) - 1 + 1) / 2
@@ -107,14 +107,14 @@ func (a *app) homePage(c *ui.Context) {
 			return
 		}
 		a.homePosterRow(c, cards, i)
-	}).Fill().Padding(8, 18, 108, 18)
+	}).Fill().Padding(10, 18, 148, 18)
 }
 
 func (a *app) homeHeader(c *ui.Context, cards []card) {
 	a.homeTop(c)
 	a.homeIntro(c)
 	a.searchButton(c)
-	a.homeQuickChips(c)
+	ui.Box(c).Height(20)
 	if len(cards) == 0 {
 		ui.Box(c).Height(240).Children(func() {
 			a.feedState(c, a.home, "暂时没有推荐")
@@ -129,7 +129,7 @@ func (a *app) homePosterRow(c *ui.Context, cards []card, row int) {
 	start := 1 + (row-1)*2
 	w, _ := c.Size()
 	cell := (w - 36 - 13) / 2
-	ui.Row(c).Gap(13).Children(func() {
+	ui.Row(c).Gap(13).Margin(0, 0, 12, 0).Children(func() {
 		a.seriesTile(c, cards[start], cell)
 		if start+1 < len(cards) {
 			a.seriesTile(c, cards[start+1], cell)
@@ -164,7 +164,7 @@ func (a *app) homeTop(c *ui.Context) {
 func (a *app) homeIntro(c *ui.Context) {
 	now := time.Now()
 	week := [...]string{"周日", "周一", "周二", "周三", "周四", "周五", "周六"}[int(now.Weekday())]
-	ui.Row(c).Gap(10).AlignItems(ui.Start).Margin(20, 0, 0, 0).Children(func() {
+	ui.Row(c).Gap(10).AlignItems(ui.Start).Margin(32, 0, 0, 0).Children(func() {
 		ui.Column(c).Grow(1).MinWidth(0).Children(func() {
 			ui.Textf(c, "%s · %s · 留一盏灯", week, now.Format("15:04")).FontSize(10).
 				FontWeight(500).LetterSpacing(1.2).TextColor(cMuted).Font("monospace")
@@ -187,7 +187,7 @@ func (a *app) homeIntro(c *ui.Context) {
 
 func (a *app) searchButton(c *ui.Context) {
 	b := ui.ButtonBase(c.Key("home-search-button")).FillWidth().Height(46).Radius(23).
-		Background(cSurface).Border(1, cLine).Padding(0, 14, 0, 14).Margin(16, 0, 0, 0).
+		Background(cSurface).Border(1, cLine).Padding(0, 14, 0, 14).Margin(24, 0, 0, 0).
 		Label("搜索片名、演员、题材").Cursor(ui.CursorPointer)
 	b.Children(func() {
 		ui.Row(c).Fill().AlignItems(ui.Center).Gap(9).Children(func() {
@@ -199,35 +199,6 @@ func (a *app) searchButton(c *ui.Context) {
 	})
 	if b.Clicked() {
 		a.router.Push("/search")
-	}
-}
-
-func (a *app) homeQuickChips(c *ui.Context) {
-	ui.Row(c).Gap(8).Margin(12, 0, 0, 0).Children(func() {
-		a.quickChip(c, "home-chip-pick", "推荐", true, func() {})
-		a.quickChip(c, "home-chip-hot", "热播", false, func() { a.openTheater(0) })
-		a.quickChip(c, "home-chip-new", "新剧", false, func() { a.openTheater(1) })
-		a.quickChip(c, "home-chip-search", "热搜", false, func() { a.openTheater(2) })
-	})
-}
-
-func (a *app) quickChip(c *ui.Context, key, label string, on bool, fn func()) {
-	b := ui.ButtonBase(c.Key(key)).Height(34).Radius(17).Padding(0, 14, 0, 14).
-		Label(label).Cursor(ui.CursorPointer)
-	if on {
-		b.Background(cInk)
-	} else {
-		b.Background(ui.RGBA(255, 252, 246, 0.4)).Border(1, cLine)
-	}
-	b.Children(func() {
-		color := cInkSoft
-		if on {
-			color = cSurface
-		}
-		ui.Text(c, label).FontSize(11.5).FontWeight(500).TextColor(color)
-	})
-	if b.Clicked() {
-		fn()
 	}
 }
 
@@ -264,7 +235,7 @@ func (a *app) featureCard(c *ui.Context, k card) {
 }
 
 func (a *app) sectionHead(c *ui.Context, title, count string, all func()) {
-	ui.Row(c).FillWidth().AlignItems(ui.End).Margin(22, 0, 12, 0).Children(func() {
+	ui.Row(c).FillWidth().AlignItems(ui.End).Margin(34, 0, 16, 0).Children(func() {
 		ui.Column(c).Gap(3).Children(func() {
 			ui.Text(c, "NOW SHOWING / "+count).FontSize(8.5).FontWeight(500).LetterSpacing(1.4).
 				TextColor(cMuted).Font("monospace")

@@ -15,7 +15,7 @@
 ### 1. 打包
 
 ```sh
-# 1. 修改 mygo.json 的 version，例如 0.2.4；versionCode 由 MyGo 按
+# 1. 修改 mygo.json 的 version，例如 0.2.6；versionCode 由 MyGo 按
 #    major*10000 + minor*100 + patch 自动计算
 export MYGO_ANDROID_KEYSTORE_PASSWORD=...
 export MYGO_ANDROID_KEY_PASSWORD=...
@@ -24,7 +24,7 @@ MYGO_LDFLAGS="-X main.defaultUpdateURL=$ANXINGUO_UPDATE_URL" \
   go tool mygo build -platform android
 
 # 2. 生成哈希
-shasum -a 256 build/android/an-xin-guo-0.2.4.apk
+shasum -a 256 build/android/an-xin-guo-0.2.6.apk
 ```
 
 正式更新必须使用固定的 release keystore；debug key 每台机器不同，无法覆盖安装。签名密钥的生成和保管见 README 的构建章节。
@@ -40,16 +40,16 @@ https://github.com/QWQ123321123/anxinguo/releases/latest/download/update.json
 每次发版：
 
 1. 打开 `https://github.com/QWQ123321123/anxinguo/releases/new`
-2. Tag 填 `v0.2.5`，标题填 `安心果 0.2.5`
+2. Tag 填 `v0.2.6`，标题填 `安心果 0.2.6`
 3. 上传两个附件：
-   - `build/android/an-xin-guo-0.2.5.apk`
+   - `build/android/an-xin-guo-0.2.6.apk`
    - `build/android/update.json`
 4. 发布 Release
 
 APK 的版本化地址：
 
 ```text
-https://github.com/QWQ123321123/anxinguo/releases/download/v0.2.5/an-xin-guo-0.2.5.apk
+https://github.com/QWQ123321123/anxinguo/releases/download/v0.2.6/an-xin-guo-0.2.6.apk
 ```
 
 `releases/latest/download/update.json` 会跟随最新 Release，所以 APK 里只需要写死这一个清单地址，后续版本不用改代码。
@@ -62,10 +62,10 @@ https://github.com/QWQ123321123/anxinguo/releases/download/v0.2.5/an-xin-guo-0.2
 
 ```json
 {
-  "version": "0.2.5",
-  "versionCode": 205,
-  "url": "https://github.com/QWQ123321123/anxinguo/releases/download/v0.2.5/an-xin-guo-0.2.5.apk",
-  "sha256": "f78f15e361d7273de7859b208f2b92b5814449861e67403c2e6ed30ba04aa7bf",
+  "version": "0.2.6",
+  "versionCode": 206,
+  "url": "https://github.com/QWQ123321123/anxinguo/releases/download/v0.2.6/an-xin-guo-0.2.6.apk",
+  "sha256": "604a02f6122b1f51f4a9e7d9aad2de51445f4babc9b5e9bd09babfeae2fb4843",
   "notes": "修复窄屏弹窗、精简设置页并优化长列表滑动。"
 }
 ```
@@ -109,7 +109,7 @@ FileProvider 由 MyGo 宿主声明（`<applicationId>.mygo.files`，覆盖 `cach
 
 ```sh
 mkdir -p /tmp/update-host
-cp build/android/an-xin-guo-0.2.4.apk /tmp/update-host/
+cp build/android/an-xin-guo-0.2.6.apk /tmp/update-host/
 # 写 update.json，url 用 http://10.0.2.2:8000/...
 python3 -m http.server 8000 --bind 0.0.0.0 --directory /tmp/update-host
 ```

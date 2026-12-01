@@ -94,7 +94,11 @@ func (a *app) view(c *ui.Context) {
 					a.homePage(c)
 				}
 			}).Fill()
+			if onTheater || onSeries {
+				a.stageSafeEdges(c)
+			}
 			if mainTab {
+				a.dockScrim(c, onTheater)
 				a.dock(c)
 			}
 			if !onPlayer {
@@ -155,6 +159,42 @@ func (a *app) syncSection(path string) {
 	default:
 		a.section = path
 	}
+}
+
+// stageSafeEdges paints the window's inset strips in the dark pages, as
+// the player does in black: the page background stops at the safe area,
+// and a light navigation bar would otherwise show a white band under 剧场
+// and a series.
+func (a *app) stageSafeEdges(c *ui.Context) {
+	top, right, bottom, left := c.SafeArea()
+	if top <= 0 && right <= 0 && bottom <= 0 && left <= 0 {
+		return
+	}
+	ui.Overlay(c, func() {
+		if top > 0 {
+			ui.Box(c).Absolute().Top(0).Left(0).Right(0).Height(top).Background(cNight)
+		}
+		if bottom > 0 {
+			ui.Box(c).Absolute().Bottom(0).Left(0).Right(0).Height(bottom).Background(cNight)
+		}
+		if left > 0 {
+			ui.Box(c).Absolute().Left(0).Top(0).Bottom(0).Width(left).Background(cNight)
+		}
+		if right > 0 {
+			ui.Box(c).Absolute().Right(0).Top(0).Bottom(0).Width(right).Background(cNight)
+		}
+	})
+}
+
+// dockScrim fades the last rows under the floating dock instead of
+// letting covers run into it and the navigation bar.
+func (a *app) dockScrim(c *ui.Context, dark bool) {
+	from, to := ui.RGBA(245, 239, 228, 0), cPaper
+	if dark {
+		from, to = ui.RGBA(11, 13, 12, 0), cNight
+	}
+	ui.Box(c).Absolute().Left(0).Right(0).Bottom(0).Height(104).PassThrough().
+		LinearGradient(ui.LinearGradient{From: from, To: to, Angle: 180})
 }
 
 // topBar is a page's bar: a title, a way back, and what goes at the end.

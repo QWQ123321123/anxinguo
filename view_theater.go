@@ -117,7 +117,7 @@ func (a *app) theaterRankFeed(c *ui.Context, f *feed) {
 		if i >= len(cards)-5 && f.more {
 			a.loadMore(f)
 		}
-	}).Fill().Padding(2, 18, 110, 18)
+	}).Fill().Padding(2, 18, 148, 18)
 }
 
 func (a *app) theaterSpotlight(c *ui.Context, k card) {
