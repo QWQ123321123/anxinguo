@@ -62,6 +62,11 @@ func TestScreens(t *testing.T) {
 	})
 	saveShot(t, dir, "search", a.view, func() { a.router.Push("/search?q=测试") })
 
+	a.searches.add("雨夜")
+	a.searches.add("古装")
+	a.query = ""
+	saveShot(t, dir, "search-empty", a.view, func() { a.router.Push("/search") })
+
 	// The player before it has a video: the preparing and failure states.
 	a.player = &playerState{
 		seriesID: "s1", number: 3, start: 0, gen: 1,

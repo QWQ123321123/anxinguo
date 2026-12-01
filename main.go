@@ -29,6 +29,7 @@ type app struct {
 	hist     *history
 	favs     *favorites
 	blocked  *blocklist
+	searches *searchHistory
 	updater  *updaterState
 	chrome   playerchrome.Window
 	windowBg string
@@ -116,6 +117,7 @@ func newApp(dataDir, cacheDir string) *app {
 		hist:       loadHistory(dataDir),
 		favs:       loadFavorites(dataDir),
 		blocked:    loadBlocked(dataDir),
+		searches:   loadSearchHistory(dataDir),
 		updater:    loadUpdater(dataDir),
 	}
 	a.update = func(fn func()) {
@@ -160,6 +162,7 @@ func main() {
 		a.hist.store.flush()
 		a.favs.store.flush()
 		a.blocked.store.flush()
+		a.searches.store.flush()
 	})
 	// A phone that goes to the background pauses the picture, as the
 	// system's own players do; the next state report redraws the controls.

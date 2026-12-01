@@ -1,7 +1,7 @@
 {
   "name": "安心果",
   "identifier": "com.anxinguo.app",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "out": "build",
   "icon": "resources/icon.png",
   "android": {
@@ -11,8 +11,8 @@
     ],
     "adaptiveIcon": {
       "foreground": "resources/icon-foreground.png",
-      "background": "#0B1F16"
+      "background": "#0F1712"
     },
-    "splash": "#0B1F16"
+    "splash": "#0F1712"
   }
 }

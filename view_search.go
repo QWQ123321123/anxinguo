@@ -7,19 +7,72 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
+// searchEmpty is the page before a query: the searches made before,
+// then what everybody is searching now.
+func (a *app) searchEmpty(c *ui.Context) {
+	history := len(a.searches.list) > 0
+	if history {
+		ui.Row(c).FillWidth().AlignItems(ui.Center).Margin(24, 0, 2, 0).Children(func() {
+			ui.Text(c, "搜索历史").Font(displayFont).FontSize(19).FontWeight(600)
+			ui.Spacer(c)
+			clear := ui.ButtonBase(c.Key("search-history-clear")).Height(28).
+				Padding(0, 6, 0, 6).Label("清空").Cursor(ui.CursorPointer)
+			clear.Children(func() {
+				ui.Text(c, "清空").FontSize(10.5).TextColor(cMuted)
+			})
+			if clear.Clicked() {
+				a.searches.clear()
+			}
+		})
+		ui.Row(c).Wrap().Gap(8).Margin(12, 0, 4, 0).Children(func() {
+			for _, term := range a.searches.list {
+				a.searchHistoryChip(c, term)
+			}
+		})
+	}
+	top := float32(20)
+	if history {
+		top = 26
+	}
+	ui.Row(c).FillWidth().Margin(top, 0, 2, 0).Children(func() {
+		ui.Text(c, "大家都在搜").Font(displayFont).FontSize(19).FontWeight(600)
+		ui.Spacer(c)
+		ui.Text(c, "HOT / NOW").FontSize(8.5).FontWeight(500).LetterSpacing(1.3).
+			TextColor(cMuted).Font("monospace")
+	})
+	ui.Box(c).Grow(1).Basis(0).MinHeight(0).Children(func() {
+		a.hotBody(c, "大家都在搜")
+	})
+}
+
+// searchHistoryChip re-runs one of the searches made before.
+func (a *app) searchHistoryChip(c *ui.Context, term string) {
+	b := ui.ButtonBase(c.Key("search-history:"+term)).Height(32).Radius(16).
+		Padding(0, 12, 0, 12).Label(term).Cursor(ui.CursorPointer).
+		Background(ui.RGBA(255, 252, 246, 0.72)).Border(1, cLine)
+	b.Children(func() {
+		ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
+			ui.Box(c).Size(12, 12).Draw(func(p *ui.Painter, r ui.Rect) { iconClock(p, r, cMuted) })
+			ui.Text(c, term).FontSize(11.5).TextColor(cInkSoft).SingleLine()
+		})
+	})
+	if b.Clicked() {
+		a.query = term
+		a.router.Replace("/search?q=" + url.QueryEscape(term))
+	}
+}
+
 // searchPageNew is the search sheet reached from the top of 首页 and 剧场.
 // It keeps the field at the top and lets the results or the hot searches
 // scroll under it.
 func (a *app) searchPageNew(c *ui.Context, q string) {
 	q = strings.TrimSpace(q)
-	if q != "" && q != a.routeQuery {
+	switch {
+	case q != "" && q != a.routeQuery:
 		a.query, a.routeQuery = q, q
-	}
-	if q == "" {
+		a.searches.add(q)
+	case q == "":
 		a.routeQuery = ""
-		if a.query != "" {
-			q = strings.TrimSpace(a.query)
-		}
 	}
 
 	ui.Column(c).Fill().Padding(8, 18, 0, 18).Children(func() {
@@ -44,15 +97,7 @@ func (a *app) searchPageNew(c *ui.Context, q string) {
 			}
 		})
 		if q == "" {
-			ui.Row(c).FillWidth().Margin(20, 0, 2, 0).Children(func() {
-				ui.Text(c, "大家都在搜").Font(displayFont).FontSize(19).FontWeight(600)
-				ui.Spacer(c)
-				ui.Text(c, "HOT / NOW").FontSize(8.5).FontWeight(500).LetterSpacing(1.3).
-					TextColor(cMuted).Font("monospace")
-			})
-			ui.Box(c).Grow(1).Basis(0).MinHeight(0).Children(func() {
-				a.hotBody(c, "大家都在搜")
-			})
+			a.searchEmpty(c)
 			return
 		}
 		ui.Row(c).FillWidth().AlignItems(ui.End).Margin(20, 0, 8, 0).Children(func() {

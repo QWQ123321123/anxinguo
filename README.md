@@ -20,7 +20,7 @@
 - **首页**：日期问候、搜索入口、本周编辑精选、正在热映双列海报墙；卡片带 TOP 名次、热度与观看进度
 - **剧场**：热播榜（按类型和榜单）、新剧上线（前后两周的日历）、热搜榜；深色刊物式布局，榜首特写 + 编号榜单
 - **我的**：本机身份卡、继续观看、历史 / 收藏 / 已看完三段片单；历史可按全部 / 已看完 / 未看完筛选
-- **搜索**：从首页或剧场顶部进入；同一部剧的各季按顺序排好
+- **搜索**：从首页或剧场顶部进入；同一部剧的各季按顺序排好；最近 10 次搜索保存在本机，点一下就能重搜
 - **收藏**：剧集页收藏，或在列表里长按卡片；「我的」页进入收藏
 - **想看 / 最近播放**：记住每集看到第几秒；最近播放可按「想看 / 正在看 / 已看完」筛选；一点接着看
 - **连播**：一集放完自动下一集，一季看完接下一季
@@ -40,15 +40,13 @@
 
 截图由 `ui.NewTester` 离屏渲染；封面和视频画面是占位，用于展示布局、控制栏和弹幕。
 
-| 首页 | 剧场 |
-| :---: | :---: |
-| ![首页](docs/screenshots/discover.png) | ![剧场](docs/screenshots/theater.png) |
-| **我的** | **搜索** |
-| ![我的](docs/screenshots/mine.png) | ![搜索](docs/screenshots/search.png) |
-| **剧集详情** | **播放器** |
-| ![剧集详情](docs/screenshots/series.png) | ![播放器](docs/screenshots/player.png) |
-| **设置** | **收藏** |
-| ![设置](docs/screenshots/settings.png) | ![收藏](docs/screenshots/favorites.png) |
+| 首页 | 剧场 | 我的 |
+| :---: | :---: | :---: |
+| ![首页](docs/screenshots/discover.png) | ![剧场](docs/screenshots/theater.png) | ![我的](docs/screenshots/mine.png) |
+| **搜索** | **搜索历史** | **收藏** |
+| ![搜索](docs/screenshots/search.png) | ![搜索历史](docs/screenshots/search-history.png) | ![收藏](docs/screenshots/favorites.png) |
+| **剧集详情** | **播放器** | **设置** |
+| ![剧集详情](docs/screenshots/series.png) | ![播放器](docs/screenshots/player.png) | ![设置](docs/screenshots/settings.png) |
 
 完整设计稿和可交互原型在 [原型/安心果-ui-redesign.html](原型/安心果-ui-redesign.html)。
 

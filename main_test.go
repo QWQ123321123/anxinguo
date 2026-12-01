@@ -25,6 +25,7 @@ func testApp(t *testing.T) *app {
 		a.hist.store.flush()
 		a.favs.store.flush()
 		a.blocked.store.flush()
+		a.searches.store.flush()
 	})
 	return a
 }

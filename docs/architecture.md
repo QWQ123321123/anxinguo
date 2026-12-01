@@ -37,7 +37,7 @@ flowchart LR
 | `view_redesign.go` | 「灯下剧场」首页、悬浮 Dock、编辑精选、海报卡、纸色页头 |
 | `view_theater.go` | 剧场：深色刊头、热播榜特写与编号榜单、新剧/热搜分段 |
 | `view_mine.go` | 我的：渐变身份卡、继续观看、历史/收藏/已看完片单 |
-| `view_search.go` | 搜索页：顶部输入框、热搜与双列结果 |
+| `view_search.go` | 搜索页：顶部输入框、搜索历史、热搜与双列结果 |
 | `theme.go` | 暖纸/夜色两套主题与设计色板 |
 | `view_series.go` | 剧集详情：海报、播放/收藏/想看、选季、选集 |
 | `view_player.go` | 播放页：原生播放器、上下控制栏、弹幕层、上下滑换集的整页过渡 |
@@ -51,6 +51,7 @@ flowchart LR
 | `history.go` | 观看记录 |
 | `favorites.go` | 收藏 |
 | `blocked.go` | 屏蔽列表 |
+| `search_history.go` | 最近搜索：去重、上限 10、清空，保存在本机 |
 | `signer.go` | SDK 客户端、内置签名 ⇄ 自部署签名服务 |
 | `update.go` | 自托管更新：清单、版本比较、下载、SHA-256、更新弹窗、自动检查 |
 | `internal/appupdate` | Kotlin native module：versionCode、安装权限、系统安装器 |
@@ -169,7 +170,7 @@ Android 上需要额外处理的是明文 HTTP：targetSdk 28+ 默认禁止 clea
 
 ## Android 相关
 
-- `mygo.json`：`minSdk 28`，`adaptiveIcon` 和 `splash` 用品牌深绿；应用 ID `com.anxinguo.app`。
+- `mygo.json`：`minSdk 28`，`adaptiveIcon` 和 `splash` 用夜色深绿 `#0F1712`；应用 ID `com.anxinguo.app`。
 - 权限：MyGo 默认的 `INTERNET`、`ACCESS_NETWORK_STATE`、`POST_NOTIFICATIONS`，加上自托管更新用的 `REQUEST_INSTALL_PACKAGES`；没有存储、相机等权限。
 - 明文网络：`internal/appupdate/kotlin/src/main/AndroidManifest.xml` 合并 `android:networkSecurityConfig`，对应 `res/xml/anxinguo_network_security.xml` 只允许 `127.0.0.1` 和 `localhost`；应用的其他请求仍然只能 HTTPS。
 - 屏幕方向：主界面锁定竖屏；进入播放页允许旋转（`OrientationAny`），顶部「横屏 / 竖屏」按钮强制切换，离开播放页恢复竖屏。
