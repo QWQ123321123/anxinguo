@@ -226,7 +226,7 @@ func currentVersion() string {
 	if v := mygo.App.Version(); v != "" {
 		return v
 	}
-	return "0.2.3"
+	return "0.2.4"
 }
 
 // currentVersionCode is the installed versionCode, from Android when it

@@ -15,30 +15,52 @@
 ### 1. 打包
 
 ```sh
-# 1. 修改 mygo.json 的 version，例如 0.2.3；versionCode 由 MyGo 按
+# 1. 修改 mygo.json 的 version，例如 0.2.4；versionCode 由 MyGo 按
 #    major*10000 + minor*100 + patch 自动计算
 export MYGO_ANDROID_KEYSTORE_PASSWORD=...
 export MYGO_ANDROID_KEY_PASSWORD=...
-export ANXINGUO_UPDATE_URL='https://<bucket>.<region>.aliyuncs.com/anxinguo/update.json'
+export ANXINGUO_UPDATE_URL='https://appuptaee.oss-cn-hangzhou.aliyuncs.com/anxinguo/update.json'
 MYGO_LDFLAGS="-X main.defaultUpdateURL=$ANXINGUO_UPDATE_URL" \
   go tool mygo build -platform android
 
 # 2. 生成哈希
-shasum -a 256 build/android/an-xin-guo-0.2.3.apk
+shasum -a 256 build/android/an-xin-guo-0.2.4.apk
 ```
 
 正式更新必须使用固定的 release keystore；debug key 每台机器不同，无法覆盖安装。签名密钥的生成和保管见 README 的构建章节。
 
-### 2. 写清单
+### 2. 上传 APK 到 GitHub Releases
 
-上传 APK 后，在同一个 HTTPS 目录放 `update.json`：
+阿里云 OSS 默认域名禁止公开分发 APK，会返回：
+
+```xml
+<Code>ApkDownloadForbidden</Code>
+<Message>The APK file is not allowed to be distributed in a public network using the OSS endpoint, please use CNAME instead.</Message>
+```
+
+因此 APK 放在 GitHub Releases，`update.json` 仍放在 OSS（JSON 不受此限制）：
+
+1. 打开 `https://github.com/QWQ123321123/anxinguo/releases/new`
+2. Tag 填 `v0.2.4`，标题填 `安心果 0.2.4`
+3. 上传 `build/android/an-xin-guo-0.2.4.apk`，资源名保持 `an-xin-guo-0.2.4.apk`
+4. 发布 Release
+
+资源 URL 就是：
+
+```text
+https://github.com/QWQ123321123/anxinguo/releases/download/v0.2.4/an-xin-guo-0.2.4.apk
+```
+
+### 3. 写清单
+
+把 `update.json` 传到 OSS 的 `anxinguo/update.json`：
 
 ```json
 {
-  "version": "0.2.3",
-  "versionCode": 203,
-  "url": "https://dl.example.com/anxinguo/an-xin-guo-0.2.3.apk",
-  "sha256": "eefb974a45e847f3660c4e8d69de707b340ca0ac0e95254efff5008b87d29c1c",
+  "version": "0.2.4",
+  "versionCode": 204,
+  "url": "https://github.com/QWQ123321123/anxinguo/releases/download/v0.2.4/an-xin-guo-0.2.4.apk",
+  "sha256": "879e7055ef9b8052ecc9d40150b57788921df6feafce08d0b254b63ae4a8f245",
   "notes": "新增自托管更新、横竖屏切换和滑动换集。"
 }
 ```
@@ -47,6 +69,7 @@ shasum -a 256 build/android/an-xin-guo-0.2.3.apk
 - `sha256` 是 APK 的 SHA-256；下载后校验，不匹配就不安装。
 - `notes` 会显示在更新弹窗里。
 - 清单和 APK 都应使用 HTTPS；应用也允许 http 便于本地测试，但正式环境请用 HTTPS。
+- GitHub Releases 的下载会 302 到 `objects.githubusercontent.com`，Go 的 HTTP 客户端会跟随；Android network security config 只允许 HTTPS，GitHub 满足。
 
 ## 应用侧行为
 
@@ -81,7 +104,7 @@ FileProvider 由 MyGo 宿主声明（`<applicationId>.mygo.files`，覆盖 `cach
 
 ```sh
 mkdir -p /tmp/update-host
-cp build/android/an-xin-guo-0.2.3.apk /tmp/update-host/
+cp build/android/an-xin-guo-0.2.4.apk /tmp/update-host/
 # 写 update.json，url 用 http://10.0.2.2:8000/...
 python3 -m http.server 8000 --bind 0.0.0.0 --directory /tmp/update-host
 ```

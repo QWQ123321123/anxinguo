@@ -2,6 +2,14 @@
 
 版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.2.4] - 2026-12-01
+
+### 变更
+
+- APK 改为 GitHub Releases 托管，OSS 只放 `update.json`；阿里云 OSS 默认域名禁止公开分发 APK，自定义域名又需要备案和证书
+- 更新清单地址指向 `appuptaee.oss-cn-hangzhou.aliyuncs.com`
+- 内容与 0.2.3 相同
+
 ## [0.2.3] - 2026-12-01
 
 ### 变更
