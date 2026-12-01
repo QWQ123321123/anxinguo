@@ -7,6 +7,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
+// mineShelfLimit bounds the preview on 我的; the full lists have pages of
+// their own and scroll lazily.
+const mineShelfLimit = 24
+
 // minePageNew is 我的: the warm profile head, the series being watched,
 // the way to the shelves, and the shelf itself.
 func (a *app) minePageNew(c *ui.Context) {
@@ -118,6 +122,7 @@ func (a *app) continueCard(c *ui.Context, w watch) {
 				ui.Box(c).Size(12, 12).Draw(func(p *ui.Painter, r ui.Rect) { iconPlay(p, r, cCream) })
 			})
 		})
+		pressedTint(c, b, ui.RGBA(23, 27, 24, 0.06))
 	})
 	if b.Clicked() {
 		a.play(w.SeriesID, w.Episode, max(0, w.Position-3))
@@ -241,6 +246,10 @@ func (a *app) mineHistoryGrid(c *ui.Context, finishedOnly bool) {
 		a.mineEmpty(c, "这里还空着", "看完的剧会留在这里，方便你哪天想二刷。")
 		return
 	}
+	total := len(items)
+	if total > mineShelfLimit {
+		items = items[:mineShelfLimit]
+	}
 	w, _ := c.Size()
 	cell := (w - 36 - 18) / 3
 	ui.Column(c).Gap(15).Children(func() {
@@ -252,6 +261,9 @@ func (a *app) mineHistoryGrid(c *ui.Context, finishedOnly bool) {
 			})
 		}
 	})
+	if total > len(items) {
+		a.shelfMore(c, fmt.Sprintf("查看全部 %d 部", total), "/history")
+	}
 }
 
 func (a *app) mineFavorites(c *ui.Context) {
@@ -259,18 +271,25 @@ func (a *app) mineFavorites(c *ui.Context) {
 		a.mineEmpty(c, "还没有收藏", "在剧集页点收藏，或者长按卡片试试。")
 		return
 	}
+	total := len(a.favs.list)
+	if total > mineShelfLimit {
+		total = mineShelfLimit
+	}
 	w, _ := c.Size()
 	cell := (w - 36 - 18) / 3
 	ui.Column(c).Gap(15).Children(func() {
-		for i := 0; i < len(a.favs.list); i += 3 {
+		for i := 0; i < total; i += 3 {
 			ui.Row(c).Gap(9).Children(func() {
-				for j := 0; j < 3 && i+j < len(a.favs.list); j++ {
+				for j := 0; j < 3 && i+j < total; j++ {
 					f := a.favs.list[i+j]
 					a.mineFavoriteTile(c, f, cell)
 				}
 			})
 		}
 	})
+	if len(a.favs.list) > total {
+		a.shelfMore(c, fmt.Sprintf("查看全部 %d 部", len(a.favs.list)), "/favorites")
+	}
 }
 
 func (a *app) mineTile(c *ui.Context, w watch, cell float32) {
@@ -298,6 +317,7 @@ func (a *app) mineTile(c *ui.Context, w watch, cell float32) {
 			}
 			ui.Text(c, sub).FontSize(8.5).TextColor(cMuted).SingleLine().Margin(2, 0, 0, 0)
 		})
+		pressedTint(c, b, ui.RGBA(23, 27, 24, 0.06))
 	})
 	if b.Clicked() {
 		a.router.Push("/series/" + w.SeriesID)
@@ -312,9 +332,26 @@ func (a *app) mineFavoriteTile(c *ui.Context, f fav, cell float32) {
 			ui.Text(c, f.Title).FontSize(10.5).FontWeight(600).LineHeight(1.3).MaxLines(1).Margin(6, 0, 0, 0)
 			ui.Textf(c, "全 %d 集", f.Episodes).FontSize(8.5).TextColor(cMuted).SingleLine().Margin(2, 0, 0, 0)
 		})
+		pressedTint(c, b, ui.RGBA(23, 27, 24, 0.06))
 	})
 	if b.Clicked() {
 		a.router.Push("/series/" + f.SeriesID)
+	}
+}
+
+// shelfMore opens the page that shows a full shelf, beyond the preview
+// on 我的.
+func (a *app) shelfMore(c *ui.Context, label, path string) {
+	b := ui.ButtonBase(c.Key("shelf-more:"+path)).FillWidth().Height(40).Radius(12).
+		Margin(12, 0, 0, 0).Border(1, cLine).Label(label).Cursor(ui.CursorPointer)
+	b.Children(func() {
+		ui.Row(c).Center().Gap(4).Children(func() {
+			ui.Text(c, label).FontSize(10.5).TextColor(cMuted)
+			ui.Box(c).Size(12, 12).Draw(func(p *ui.Painter, r ui.Rect) { iconChevron(p, r, cMuted) })
+		})
+	})
+	if b.Clicked() {
+		a.router.Push(path)
 	}
 }
 

@@ -8,21 +8,23 @@
 4. 检查「安装未知应用」权限，然后交给 Android 系统安装器；
 5. 用户在系统安装器里确认，安装完成后新版本启动，旧数据保留。
 
-**默认关闭**：`update.go` 的 `defaultUpdateURL` 是空的；在设置页「应用更新」里填写清单地址，或发版时把常量改成你的地址。
+**构建时写死**：`update.go` 的 `defaultUpdateURL` 在编译时注入；设置页只保留「检查更新」，不再显示或编辑地址。地址为空时更新功能关闭，按钮会提示这个版本没有配置更新服务。
 
 ## 发布端
 
 ### 1. 打包
 
 ```sh
-# 1. 修改 mygo.json 的 version，例如 0.1.1；versionCode 由 MyGo 按
+# 1. 修改 mygo.json 的 version，例如 0.2.2；versionCode 由 MyGo 按
 #    major*10000 + minor*100 + patch 自动计算
 export MYGO_ANDROID_KEYSTORE_PASSWORD=...
 export MYGO_ANDROID_KEY_PASSWORD=...
-go tool mygo build -platform android
+export ANXINGUO_UPDATE_URL='https://<bucket>.<region>.aliyuncs.com/anxinguo/update.json'
+GOFLAGS="-ldflags=-X=anxinguo.defaultUpdateURL=$ANXINGUO_UPDATE_URL" \
+  go tool mygo build -platform android
 
 # 2. 生成哈希
-shasum -a 256 build/android/an-xin-guo-0.1.1.apk
+shasum -a 256 build/android/an-xin-guo-0.2.2.apk
 ```
 
 正式更新必须使用固定的 release keystore；debug key 每台机器不同，无法覆盖安装。签名密钥的生成和保管见 README 的构建章节。
@@ -33,9 +35,9 @@ shasum -a 256 build/android/an-xin-guo-0.1.1.apk
 
 ```json
 {
-  "version": "0.1.1",
-  "versionCode": 101,
-  "url": "https://dl.example.com/anxinguo/an-xin-guo-0.1.1.apk",
+  "version": "0.2.2",
+  "versionCode": 202,
+  "url": "https://dl.example.com/anxinguo/an-xin-guo-0.2.2.apk",
   "sha256": "eefb974a45e847f3660c4e8d69de707b340ca0ac0e95254efff5008b87d29c1c",
   "notes": "新增自托管更新、横竖屏切换和滑动换集。"
 }
@@ -57,7 +59,7 @@ shasum -a 256 build/android/an-xin-guo-0.1.1.apk
   - `OpenSettings()` 打开该系统设置页；
   - `Install(path)` 通过 FileProvider 和 `ACTION_VIEW` 打开系统安装器。
 - 安装由用户确认；应用不能静默安装。安装成功后系统会替换旧版本，应用可能被结束，新版本启动时数据仍在。
-- 设置页「应用更新」可以手动检查、填写清单地址，并显示当前版本和最近一次错误。
+- 设置页「应用更新」只显示当前版本和「检查更新」，不显示清单地址或签名配置；错误和「已是最新」写在检查更新这一行下面。
 
 ## 权限
 
@@ -79,12 +81,12 @@ FileProvider 由 MyGo 宿主声明（`<applicationId>.mygo.files`，覆盖 `cach
 
 ```sh
 mkdir -p /tmp/update-host
-cp build/android/an-xin-guo-0.1.1.apk /tmp/update-host/
+cp build/android/an-xin-guo-0.2.2.apk /tmp/update-host/
 # 写 update.json，url 用 http://10.0.2.2:8000/...
 python3 -m http.server 8000 --bind 0.0.0.0 --directory /tmp/update-host
 ```
 
-模拟器访问宿主机用 `10.0.2.2`。安装旧版本后，把清单地址写进应用的 `updater.json`（或设置页填写）：
+模拟器访问宿主机用 `10.0.2.2`。开发时可以不改构建参数，把清单地址写进应用的 `updater.json`（正式包不应该依赖这个文件）：
 
 ```json
 {"manifest_url":"http://10.0.2.2:8000/update.json"}
@@ -96,7 +98,7 @@ python3 -m http.server 8000 --bind 0.0.0.0 --directory /tmp/update-host
 adb shell appops set com.anxinguo.app REQUEST_INSTALL_PACKAGES allow
 ```
 
-启动应用，等自动检查或到设置页点「检查更新」。下载完成后系统安装器会出现，确认即可。
+启动应用，等自动检查或到设置页点「检查更新」。下载完成后系统安装器会出现，确认即可。正式构建用上面的 `GOFLAGS` 把 HTTPS 地址写进 APK。
 
 **注意**：ATD/SwiftShader 模拟器在播放页和启动阶段容易 ANR，截图也会黑屏；更新请求和 `last_check` 可以先在 logcat / `updater.json` / 服务器日志里确认，完整安装流程建议在真机上验证。
 

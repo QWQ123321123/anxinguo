@@ -136,7 +136,7 @@ Android 上需要额外处理的是明文 HTTP：targetSdk 28+ 默认禁止 clea
 
 安心果用自托管 APK 更新，不依赖应用商店或额外 SDK：
 
-1. 启动 10 秒后、之后每天最多一次，读取设置里的 `update.json`；
+1. 启动 10 秒后、之后每天最多一次，读取构建时写入的更新清单地址；
 2. 清单的 `versionCode` 大于系统里的版本时弹窗，显示版本和说明；
 3. 用户点「安装更新」后下载 APK，边下边算 SHA-256，校验通过才保留；
 4. 通过 `internal/appupdate` 的 Kotlin module 检查「安装未知应用」，再用 FileProvider + `ACTION_VIEW` 打开系统安装器；
@@ -154,7 +154,7 @@ Android 上需要额外处理的是明文 HTTP：targetSdk 28+ 默认禁止 clea
 | `device.json` | SDK 注册的匿名设备 | openhongguo |
 | `device-signer.json` | 使用签名服务时另注册的匿名设备 | openhongguo |
 | `signer.json` | 签名服务地址和 token，权限 0600 | `signer.go` |
-| `updater.json` | 更新清单地址、上次检查时间、跳过的版本 | `update.go` |
+| `updater.json` | 上次检查时间、跳过的版本；开发时也可放清单地址 | `update.go` |
 | `danmaku-off` | 关掉弹幕后留下的标记 | `danmaku.go` |
 | `home.json` | 推荐页第一页 | `data.go` |
 | `covers/` | 封面 JPEG | `covers.go` |
@@ -202,4 +202,4 @@ go tool mygo vet .       # MyGo 的检查：元素生命周期、goroutine 捕�
 - 只支持 `cenc`（AES-CTR），不支持 `cbcs`。
 - HEIC 解码和 HEVC 播放都依赖设备系统组件；缺失时封面占位、视频报错。
 - 没有下载管理：只在播放时预取下一集的解析结果（本地代理注册），不缓存整集视频；播放期间需要 CDN 的 Range 持续可用。
-- 签名校验可能随时变化；内置签名失效时可部署 openhongguo-signer，在设置里填写地址和 token。
+- 签名校验可能随时变化；内置签名失效时可部署 openhongguo-signer，通过 `signer.json` 配置地址和 token（设置页不展示）。

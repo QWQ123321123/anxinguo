@@ -348,17 +348,14 @@ func (a *app) listFeed(c *ui.Context, f *feed, empty string) {
 		a.feedState(c, f, empty)
 		return
 	}
-	ui.Scroll(c).Fill().Children(func() {
-		ui.Column(c).Padding(4, gridPad, 110, gridPad).Children(func() {
-			for i, k := range cards {
-				a.listCard(c, k)
-				if i >= len(cards)-4 && f.more {
-					a.loadMore(f)
-				}
-				ui.Divider(c).Background(c.Theme().Border)
-			}
-		})
-	})
+	f.list.Key = func(i int) any { return cards[i].ID }
+	ui.List(c, &f.list, len(cards), func(i int) {
+		a.listCard(c, cards[i])
+		if i >= len(cards)-4 && f.more {
+			a.loadMore(f)
+		}
+		ui.Divider(c).Background(c.Theme().Border)
+	}).Fill().Padding(4, gridPad, 110, gridPad)
 }
 
 func (a *app) listCard(c *ui.Context, k card) {
@@ -401,6 +398,7 @@ func (a *app) listCard(c *ui.Context, k card) {
 				ui.Box(c).Size(15, 15).Draw(func(p *ui.Painter, r ui.Rect) { iconStarOn(p, r, t.TextMuted) })
 			}
 		})
+		pressedTint(c, row, ui.RGBA(247, 241, 230, 0.06))
 	})
 	if row.Clicked() {
 		a.router.Push("/series/" + k.ID)

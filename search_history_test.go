@@ -9,6 +9,7 @@ import (
 
 func TestSearchHistoryKeepsLatestUnique(t *testing.T) {
 	h := loadSearchHistory(t.TempDir())
+	t.Cleanup(h.store.flush)
 	for i := 0; i < 12; i++ {
 		h.add(fmt.Sprintf("关键词 %d", i))
 	}

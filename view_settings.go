@@ -4,22 +4,14 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 	"time"
 
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/mobile"
 )
 
-// settingsState is what the settings page edits.
+// settingsState is what the settings page asks before clearing the cache.
 type settingsState struct {
-	loaded       bool
-	url          string
-	token        string
-	checking     bool
-	err          string
-	unsure       bool // saving again saves it all the same
-	notice       string
 	confirmClear bool
 }
 
@@ -80,14 +72,11 @@ func (a *app) historyPage(c *ui.Context) {
 			})
 			return
 		}
-		ui.Scroll(c).Fill().Children(func() {
-			ui.Column(c).Padding(2, gridPad, 28, gridPad).Children(func() {
-				for _, w := range items {
-					a.historyRow(c, w)
-					ui.Divider(c).Background(t.Border)
-				}
-			})
-		})
+		a.historyList.Key = func(i int) any { return items[i].SeriesID }
+		ui.List(c, &a.historyList, len(items), func(i int) {
+			a.historyRow(c, items[i])
+			ui.Divider(c).Background(t.Border)
+		}).Fill().Padding(2, gridPad, 28, gridPad)
 	})
 }
 
@@ -183,11 +172,6 @@ func (a *app) blockedPage(c *ui.Context) {
 
 func (a *app) settingsPage(c *ui.Context) {
 	t := c.Theme()
-	if !a.settings.loaded {
-		s := loadSignerSettings(a.dataDir)
-		a.settings.url, a.settings.token = s.URL, s.Token
-		a.settings.loaded = true
-	}
 	a.pageBar(c, "设置")
 	ui.Box(c).Grow(1).Basis(0).MinHeight(0).Children(func() {
 		ui.Scroll(c).Fill().Children(func() {
@@ -210,66 +194,27 @@ func (a *app) settingsPage(c *ui.Context) {
 					}).OnClick(func() { a.settings.confirmClear = true })
 				})
 
-				mobile.Section(c, "签名服务", func() {
-					ui.Column(c).Padding(14, 14, 14, 14).Gap(8).Children(func() {
-						ui.Text(c, "红果改了签名校验时，内置签名可能暂时播不了。这时安心果会改用你部署的 openhongguo-signer 签名服务取播放地址，其他请求不经过它。不需要时留空。").
-							FontSize(12).TextColor(t.TextMuted).LineHeight(1.5)
-						ui.Text(c, "地址").FontSize(12).TextColor(t.TextMuted)
-						if ui.TextInput(c.Key("signer-url"), &a.settings.url).
-							Placeholder("https://signer.example.com").Changed() {
-							a.settings.err, a.settings.unsure = "", false
-						}
-						ui.Text(c, "Token").FontSize(12).TextColor(t.TextMuted)
-						if ui.TextInput(c.Key("signer-token"), &a.settings.token).
-							Password().Placeholder("签名服务没有设 token 时留空").Changed() {
-							a.settings.err, a.settings.unsure = "", false
-						}
-						if a.settings.err != "" {
-							ui.Text(c, a.settings.err).FontSize(12).TextColor(t.Danger)
-						}
-						if a.settings.notice != "" {
-							ui.Text(c, a.settings.notice).FontSize(12).TextColor(brand)
-						}
-						ui.Row(c).Justify(ui.End).Children(func() {
-							label := "保存"
-							switch {
-							case a.settings.checking:
-								label = "正在检查…"
-							case a.settings.unsure:
-								label = "仍然保存"
-							}
-							if ui.PrimaryButton(c.Key("save-signer"), label).
-								Disabled(a.settings.checking).Clicked() {
-								a.saveSigner()
-							}
-						})
-					})
-				})
-
 				mobile.Section(c, "应用更新", func() {
 					mobile.ListRow(c.Key("version"), mobile.RowOptions{
 						Title:    "当前版本",
 						Subtitle: currentVersion(),
 					})
-					ui.Column(c).Padding(14, 14, 14, 14).Gap(8).Children(func() {
-						ui.Text(c, "更新清单地址").FontSize(12).TextColor(t.TextMuted)
-						if ui.TextInput(c.Key("update-url"), &a.updater.url).
-							Placeholder("https://example.com/anxinguo/update.json").Changed() {
-							a.saveUpdater()
-						}
-						ui.Text(c, "留空则不自动检查。清单和 APK 都应放在 HTTPS 上；更新包必须用同一个签名密钥。").
-							FontSize(11).TextColor(t.TextMuted).LineHeight(1.4)
-						if a.updater.err != "" {
-							ui.Text(c, a.updater.err).FontSize(12).TextColor(t.Danger)
-						} else if a.updater.notice != "" {
-							ui.Text(c, a.updater.notice).FontSize(12).TextColor(t.TextMuted)
-						}
-						ui.Row(c).Justify(ui.End).Children(func() {
-							if ui.PrimaryButton(c.Key("check-update"), "检查更新").Clicked() {
-								a.checkUpdates(true)
-							}
-						})
+					sub := ""
+					if a.updater.err != "" {
+						sub = a.updater.err
+					} else if a.updater.notice != "" {
+						sub = a.updater.notice
+					}
+					row := mobile.ListRow(c.Key("check-update"), mobile.RowOptions{
+						Title:    "检查更新",
+						Subtitle: sub,
+						Trailing: func() {
+							ui.Box(c).Size(14, 14).Draw(func(p *ui.Painter, r ui.Rect) { iconChevron(p, r, t.TextMuted) })
+						},
 					})
+					if row.Clicked() {
+						a.checkUpdates(true)
+					}
 				})
 
 				mobile.Section(c, "关于", func() {
@@ -277,18 +222,14 @@ func (a *app) settingsPage(c *ui.Context) {
 						Title:    "安心果",
 						Subtitle: currentVersion() + " · 无广告、不烧心",
 					})
-					mobile.ListRow(c.Key("source"), mobile.RowOptions{
-						Title:    "开源项目",
-						Subtitle: "MyGo · openhongguo · 开心果",
-					})
 				})
-				ui.Text(c, "安心果是学习和研究项目，与红果短剧及其运营方无关。内容版权归原权利人所有。").
+				ui.Text(c, "开源学习项目，与红果短剧无关。").
 					FontSize(11).TextColor(t.TextMuted).LineHeight(1.5)
 			})
 		})
 	})
 	ui.Modal(c, &a.settings.confirmClear, func() {
-		ui.Column(c).Width(300).Gap(12).Children(func() {
+		ui.Column(c).FillWidth().MaxWidth(300).Gap(12).Children(func() {
 			ui.Text(c, "清理缓存？").FontSize(17).Bold()
 			ui.Text(c, "封面和已经下载的剧集会删除，下次播放时重新下载。收藏和观看记录不受影响。").
 				FontSize(13).TextColor(t.TextMuted)
@@ -305,62 +246,12 @@ func (a *app) settingsPage(c *ui.Context) {
 	})
 }
 
-func (a *app) saveSigner() {
-	s := signerSettings{URL: strings.TrimSpace(a.settings.url), Token: strings.TrimSpace(a.settings.token)}
-	if s.URL == "" {
-		s.Token = ""
-	}
-	if msg := checkSignerURL(s.URL); msg != "" {
-		a.settings.err = msg
-		return
-	}
-	a.settings.notice = ""
-	if s.URL == "" || a.settings.unsure {
-		a.applySigner(s)
-		return
-	}
-	if a.client == nil {
-		a.settings.err = "客户端还没准备好"
-		return
-	}
-	a.settings.checking, a.settings.err = true, ""
-	go func() {
-		ctx, cancel := contextTimeout(20 * time.Second)
-		defer cancel()
-		err := probeSigner(ctx, s.URL, s.Token)
-		a.update(func() {
-			a.settings.checking = false
-			if err != nil {
-				a.settings.err, a.settings.unsure = err.Error(), true
-				return
-			}
-			a.applySigner(s)
-		})
-	}()
-}
-
-func (a *app) applySigner(s signerSettings) {
-	if err := saveSignerSettings(a.dataDir, s); err != nil {
-		a.settings.err = "保存失败：" + err.Error()
-		return
-	}
-	if a.client != nil {
-		if err := a.client.setSigner(s.URL, s.Token); err != nil {
-			a.settings.err = "签名服务的地址用不了：" + err.Error()
-			return
-		}
-	}
-	a.settings.err, a.settings.unsure = "", false
-	a.settings.notice = "已保存"
-}
-
 func (a *app) clearCache() {
 	a.covers.clearMemory()
 	go func() {
 		_ = os.RemoveAll(filepath.Join(a.cacheDir, "covers"))
 		_ = os.RemoveAll(filepath.Join(a.cacheDir, "episodes"))
 		a.update(func() {
-			a.settings.notice = "缓存已清理"
 			for id := range a.prepares {
 				delete(a.prepares, id)
 			}

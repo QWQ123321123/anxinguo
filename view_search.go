@@ -121,25 +121,15 @@ func (a *app) searchPageNew(c *ui.Context, q string) {
 				a.feedState(c, f, "没有找到“"+q+"”相关的短剧，换个词试试")
 				return
 			}
-			ui.Scroll(c).Fill().Children(func() {
-				ui.Column(c).Padding(4, 0, 26, 0).Children(func() {
-					w, _ := c.Size()
-					cell := (w - 36 - 13) / 2
-					ui.Column(c).Gap(20).Children(func() {
-						for i := 0; i < len(cards); i += 2 {
-							ui.Row(c).Gap(13).Children(func() {
-								a.seriesTile(c, cards[i], cell)
-								if i+1 < len(cards) {
-									a.seriesTile(c, cards[i+1], cell)
-								}
-							})
-						}
-					})
-					if f.more && len(cards) < 7 {
-						a.loadMore(f)
-					}
-				})
-			})
+			w, _ := c.Size()
+			cell := (w - 36 - 13) / 2
+			rowH := cell*4/3 + 58
+			ui.GridView(c, &f.grid, len(cards), cell, rowH, func(i int) {
+				a.seriesTile(c, cards[i], cell)
+				if i >= len(cards)-4 && f.more {
+					a.loadMore(f)
+				}
+			}).Fill().Padding(0, 0, 26, 0)
 		})
 	})
 }

@@ -22,9 +22,14 @@ import (
 	"anxinguo/internal/appupdate"
 )
 
-// defaultUpdateURL is where release builds look for update.json. Empty
-// disables the automatic check; the settings page can still set one.
-const defaultUpdateURL = ""
+// defaultUpdateURL is where release builds look for update.json. It is a
+// variable so a build can set it without touching the sources:
+//
+//	GOFLAGS='-ldflags=-X=anxinguo.defaultUpdateURL=https://…/update.json' go tool mygo build -platform android
+//
+// Empty disables updates; a development build can still keep a URL in
+// updater.json.
+var defaultUpdateURL = ""
 
 // updateMaxBytes bounds the APK a manifest may point at.
 const updateMaxBytes = 200 << 20
@@ -125,7 +130,7 @@ func (a *app) checkUpdates(manual bool) {
 	if raw == "" {
 		if manual {
 			u.open, u.available = true, false
-			u.err = "请先在设置里填写更新清单地址"
+			u.err = "这个版本没有配置更新服务"
 			u.notice = ""
 		}
 		return
@@ -221,7 +226,7 @@ func currentVersion() string {
 	if v := mygo.App.Version(); v != "" {
 		return v
 	}
-	return "0.2.1"
+	return "0.2.2"
 }
 
 // currentVersionCode is the installed versionCode, from Android when it
@@ -449,7 +454,7 @@ func (a *app) updateModal(c *ui.Context) {
 	}
 	t := c.Theme()
 	ui.Modal(c, &u.open, func() {
-		ui.Column(c).Width(360).Gap(12).Children(func() {
+		ui.Column(c).FillWidth().MaxWidth(360).Gap(12).Children(func() {
 			if u.available {
 				ui.Text(c, "发现新版本 "+u.info.Version).FontSize(17).Bold()
 				if u.info.Notes != "" {

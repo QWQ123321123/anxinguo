@@ -98,21 +98,26 @@ func (a *app) theaterRankFeed(c *ui.Context, f *feed) {
 		a.feedState(c, f, "这个榜单暂时是空的")
 		return
 	}
-	ui.Scroll(c).Fill().Children(func() {
-		ui.Column(c).Padding(2, 18, 110, 18).Children(func() {
+	a.theaterList.Key = func(i int) any {
+		if i == 0 {
+			return "spotlight:" + cards[0].ID
+		}
+		return cards[i].ID
+	}
+	ui.List(c, &a.theaterList, len(cards), func(i int) {
+		if i == 0 {
 			a.theaterSpotlight(c, cards[0])
-			for i, k := range cards[1:] {
-				a.listCard(c, k)
-				if i >= len(cards)-5 && f.more {
-					a.loadMore(f)
-				}
-				ui.Divider(c).Background(c.Theme().Border)
-			}
 			if len(cards) == 1 && f.more {
 				a.loadMore(f)
 			}
-		})
-	})
+			return
+		}
+		a.listCard(c, cards[i])
+		ui.Divider(c).Background(c.Theme().Border)
+		if i >= len(cards)-5 && f.more {
+			a.loadMore(f)
+		}
+	}).Fill().Padding(2, 18, 110, 18)
 }
 
 func (a *app) theaterSpotlight(c *ui.Context, k card) {
@@ -139,6 +144,7 @@ func (a *app) theaterSpotlight(c *ui.Context, k card) {
 				})
 			})
 		})
+		pressedTint(c, b, ui.RGBA(247, 241, 230, 0.06))
 	})
 	if b.Clicked() {
 		a.router.Push("/series/" + k.ID)

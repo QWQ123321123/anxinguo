@@ -11,6 +11,14 @@ import (
 // its CJK serif, which gives the warm paper pages their editorial voice.
 const displayFont = "serif"
 
+// pressedTint is the quiet darkening a card gets while the finger is on
+// it, so a tap shows before the next page does.
+func pressedTint(c *ui.Context, b ui.Element, tint ui.Color) {
+	if b.Pressed() {
+		ui.Box(c).Absolute().Fill().PassThrough().Background(tint)
+	}
+}
+
 // dock is the floating 首页 / 剧场 / 我的 bar.
 func (a *app) dock(c *ui.Context) {
 	onTheater := a.router.Path() == "/theater"
@@ -59,6 +67,7 @@ func (a *app) dockTab(c *ui.Context, tab int, label string, draw func(*ui.Painte
 			})
 			ui.Text(c, label).FontSize(10.5).FontWeight(labelWeight).TextColor(tabColor)
 		})
+		pressedTint(c, b, ui.RGBA(5, 7, 6, 0.08))
 	})
 	if b.Clicked() && !active {
 		switch tab {
@@ -73,30 +82,62 @@ func (a *app) dockTab(c *ui.Context, tab int, label string, draw func(*ui.Painte
 }
 
 // homePage is 首页: the editorial greeting, a way into search, the weekly
-// pick and the poster wall.
+// pick and the poster wall. The List builds only the rows in view, so a
+// long recommendation wall does not build every cover on each pass.
 func (a *app) homePage(c *ui.Context) {
 	cards := a.home.visibleCards(a.blocked)
-	ui.Scroll(c).Fill().Children(func() {
-		ui.Column(c).Padding(8, 18, 108, 18).Children(func() {
-			a.homeTop(c)
-			a.homeIntro(c)
-			a.searchButton(c)
-			a.homeQuickChips(c)
+	if a.home.more && len(cards) < 7 {
+		a.loadMore(a.home)
+	}
+	if len(cards) == 0 {
+		ui.List(c, &a.homeList, 1, func(i int) { a.homeHeader(c, cards) }).
+			Fill().Padding(8, 18, 108, 18)
+		return
+	}
+	rows := (len(cards) - 1 + 1) / 2
+	a.homeList.Key = func(i int) any {
+		if i == 0 {
+			return "home-header"
+		}
+		return cards[1+(i-1)*2].ID
+	}
+	ui.List(c, &a.homeList, rows+1, func(i int) {
+		if i == 0 {
+			a.homeHeader(c, cards)
+			return
+		}
+		a.homePosterRow(c, cards, i)
+	}).Fill().Padding(8, 18, 108, 18)
+}
 
-			if len(cards) == 0 {
-				ui.Box(c).Height(220).Children(func() { a.feedState(c, a.home, "暂时没有推荐") })
-				return
-			}
-			a.featureCard(c, cards[0])
-			a.sectionHead(c, "正在热映", fmt.Sprintf("%d 部", len(cards)), func() { a.openTheater(0) })
-			if len(cards) > 1 {
-				a.posterWall(c, cards[1:])
-			}
-			if a.home.more && len(cards) < 7 {
-				a.loadMore(a.home)
-			}
+func (a *app) homeHeader(c *ui.Context, cards []card) {
+	a.homeTop(c)
+	a.homeIntro(c)
+	a.searchButton(c)
+	a.homeQuickChips(c)
+	if len(cards) == 0 {
+		ui.Box(c).Height(240).Children(func() {
+			a.feedState(c, a.home, "暂时没有推荐")
 		})
+		return
+	}
+	a.featureCard(c, cards[0])
+	a.sectionHead(c, "正在热映", fmt.Sprintf("%d 部", len(cards)), func() { a.openTheater(0) })
+}
+
+func (a *app) homePosterRow(c *ui.Context, cards []card, row int) {
+	start := 1 + (row-1)*2
+	w, _ := c.Size()
+	cell := (w - 36 - 13) / 2
+	ui.Row(c).Gap(13).Children(func() {
+		a.seriesTile(c, cards[start], cell)
+		if start+1 < len(cards) {
+			a.seriesTile(c, cards[start+1], cell)
+		}
 	})
+	if row >= (len(cards)-1+1)/2 && a.home.more {
+		a.loadMore(a.home)
+	}
 }
 
 func (a *app) homeTop(c *ui.Context) {
@@ -215,6 +256,7 @@ func (a *app) featureCard(c *ui.Context, k card) {
 			Children(func() {
 				ui.Box(c).Size(17, 17).Draw(func(p *ui.Painter, r ui.Rect) { iconPlay(p, r, cCream) })
 			})
+		pressedTint(c, b, ui.RGBA(5, 7, 6, 0.10))
 	})
 	if b.Clicked() {
 		a.router.Push("/series/" + k.ID)
@@ -238,23 +280,6 @@ func (a *app) sectionHead(c *ui.Context, title, count string, all func()) {
 		})
 		if b.Clicked() {
 			all()
-		}
-	})
-}
-
-// posterWall is the two-column poster grid under the page's intro or
-// feature.
-func (a *app) posterWall(c *ui.Context, cards []card) {
-	w, _ := c.Size()
-	cell := (w - 36 - 13) / 2
-	ui.Column(c).Gap(20).Children(func() {
-		for i := 0; i < len(cards); i += 2 {
-			ui.Row(c).Gap(13).Children(func() {
-				a.seriesTile(c, cards[i], cell)
-				if i+1 < len(cards) {
-					a.seriesTile(c, cards[i+1], cell)
-				}
-			})
 		}
 	})
 }
@@ -308,6 +333,7 @@ func (a *app) seriesTile(c *ui.Context, k card, width float32) ui.Element {
 				ui.Text(c, k.Sub).FontSize(10.5).TextColor(t.TextMuted).SingleLine().Margin(3, 0, 0, 0)
 			}
 		})
+		pressedTint(c, b, ui.RGBA(5, 7, 6, 0.10))
 	})
 	if b.Clicked() {
 		a.router.Push("/series/" + k.ID)

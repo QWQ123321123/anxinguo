@@ -7,6 +7,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/beilunyang/openhongguo/sdk"
 	"github.com/beilunyang/openhongguo/sdk/model"
@@ -43,7 +44,8 @@ type app struct {
 	section string
 
 	// 剧场: which board shows.
-	theaterTab int // 0 热播榜, 1 新剧, 2 热搜
+	theaterTab  int // 0 热播榜, 1 新剧, 2 热搜
+	theaterList ui.ListState
 
 	// 我的: which list and status show.
 	mineTab    int    // 0 历史, 1 收藏, 2 已看完
@@ -52,6 +54,7 @@ type app struct {
 	// 发现: 推荐, 排行榜, 新剧上线, 热搜.
 	discoverTab  int
 	home         *feed
+	homeList     ui.ListState
 	feeds        map[string]*feed
 	rankContent  string
 	rankBoard    string
@@ -70,6 +73,7 @@ type app struct {
 
 	// 我的: 收藏 and 最近播放.
 	favFeed      *feed
+	historyList  ui.ListState
 	favRev       int
 	recentFilter string
 
@@ -120,6 +124,10 @@ func newApp(dataDir, cacheDir string) *app {
 		searches:   loadSearchHistory(dataDir),
 		updater:    loadUpdater(dataDir),
 	}
+	// Pages settle with a short, quiet spring rather than a fixed curve,
+	// so moving between them does not stop dead.
+	pageMotion := ui.Animation{Spring: ui.SpringOptions{Duration: 280 * time.Millisecond, Bounce: 0.06}}
+	a.router.Animation = &pageMotion
 	a.update = func(fn func()) {
 		<-a.ready
 		a.win.Update(fn)

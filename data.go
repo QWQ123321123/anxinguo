@@ -62,6 +62,7 @@ type feed struct {
 	errAt    time.Time
 	tries    int // retries made by themselves since the last success
 	grid     ui.GridState
+	list     ui.ListState
 	filtered []card
 	blockRev int
 	onPage   func(page)
